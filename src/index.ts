@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 
+import { readInventory, writeInventory } from './store';
 import type { CommandMap } from './types';
 
 function showHelp(): void {
@@ -7,6 +8,24 @@ function showHelp(): void {
 }
 
 const COMMANDS = {
+  read: () => {
+    const data = readInventory();
+    console.log(JSON.stringify(data, null, 2));
+  },
+  write: () => {
+    const data = readInventory();
+    data.lastId += 1;
+    data.products.push({
+      id: data.lastId,
+      name: `Product ${data.lastId}`,
+      price: 10 * data.lastId,
+      quantity: 100 - 10 * data.lastId,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    });
+    writeInventory(data);
+    console.log(`Added Product ${data.lastId}`);
+  },
   help: () => showHelp(),
   '--help': () => showHelp(),
   '-h': () => showHelp(),

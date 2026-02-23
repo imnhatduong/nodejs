@@ -32,4 +32,6 @@ pids
 .env.test.local
 .env.production.local
 
-
+# inventory files
+inventory.json
+inventory.lock

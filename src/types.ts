@@ -138,3 +138,18 @@ export interface ProcessResult {
   stdout: string;
   stderr: string;
 }
+
+/**
+ * Optional<T> — T | undefined
+ *
+ * Explicit alias for places where a value might be absent.
+ * More expressive than writing `T | undefined` inline.
+ */
+export type Optional<T> = T | undefined;
+
+/**
+ * Defined<T> — NonNullable<T>
+ *
+ * Strips null & undefined; used after a guard to narrow Optional<T>.
+ */
+export type Defined<T> = NonNullable<T>;
