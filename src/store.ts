@@ -136,3 +136,41 @@ export function releaseLock(): void {
     }
   }
 }
+
+/**
+ * withLock<T> — mutating transaction
+ *
+ * The generic T is inferred from the callback's ReturnType, so callers
+ * never need to write the type parameter explicitly:
+ *
+ *   const id = withLock(data => {        // T = number, inferred
+ *     data.lastId += 1;
+ *     return data.lastId;
+ *   });
+ */
+export function withLock<T>(callback: (data: InventoryData) => T): T {
+  acquireLock();
+  try {
+    const data = readInventory();
+    const result = callback(data);
+    writeInventory(data);
+    return result;
+  } finally {
+    releaseLock();
+  }
+}
+
+/**
+ * withReadLock<T> — read-only query (does NOT write back)
+ *
+ * Same generic inference as withLock. We still lock on reads to prevent
+ * reading a half-written file.
+ */
+export function withReadLock<T>(callback: (data: InventoryData) => T): T {
+  acquireLock();
+  try {
+    return callback(readInventory());
+  } finally {
+    releaseLock();
+  }
+}

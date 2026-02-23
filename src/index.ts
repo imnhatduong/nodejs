@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
-import { readInventory, writeInventory } from './store';
-import type { CommandMap } from './types';
+import { withLock, withReadLock } from './store';
+import type { CommandMap, NewProduct, Product } from './types';
 
 function showHelp(): void {
   console.log('Inventory CLI - Manage your inventory with ease!\n');
@@ -9,22 +9,46 @@ function showHelp(): void {
 
 const COMMANDS = {
   read: () => {
-    const data = readInventory();
-    console.log(JSON.stringify(data, null, 2));
+    withReadLock(data => {
+      // SearchResult = ReadonlyArray<ImmutableProduct>
+      const results = [...data.products];
+
+      const title = `All Products  (${results.length} total)`;
+
+      console.log(title);
+    });
   },
   write: () => {
-    const data = readInventory();
-    data.lastId += 1;
-    data.products.push({
-      id: data.lastId,
-      name: `Product ${data.lastId}`,
-      price: 10 * data.lastId,
-      quantity: 100 - 10 * data.lastId,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
+    const incoming: NewProduct = {
+      name: 'Sample Product Iphone 15 Pro Max',
+      price: 9.99,
+      quantity: 100,
+    };
+
+    withLock(data => {
+      const dupe = data.products.find(
+        p => p.name.toLowerCase() === incoming.name.toLowerCase(),
+      );
+      if (dupe !== undefined) {
+        throw new Error(
+          `A product named "${incoming.name}" already exists (ID: ${dupe.id}). ` +
+            `Use 'update ${dupe.id} --name ...' to rename it.`,
+        );
+      }
+
+      data.lastId += 1;
+
+      // Spread NewProduct + add the generated fields → complete Product
+      const product: Product = {
+        ...incoming,
+        id: data.lastId,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      };
+
+      data.products.push(product);
+      console.log(`Product added successfully (ID: ${product.id})`);
     });
-    writeInventory(data);
-    console.log(`Added Product ${data.lastId}`);
   },
   help: () => showHelp(),
   '--help': () => showHelp(),
