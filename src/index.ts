@@ -1,5 +1,7 @@
 #!/usr/bin/env node
 
+import type { CommandMap } from './types';
+
 function showHelp(): void {
   console.log('Inventory CLI - Manage your inventory with ease!\n');
 }
@@ -8,7 +10,7 @@ const COMMANDS = {
   help: () => showHelp(),
   '--help': () => showHelp(),
   '-h': () => showHelp(),
-};
+} satisfies CommandMap;
 
 function main(): void {
   const argv = process.argv.slice(2);
@@ -22,7 +24,9 @@ function main(): void {
   }
 
   // Index into CommandMap — may be undefined
-  const handler: any = COMMANDS[command as keyof typeof COMMANDS];
+  const handler: CommandMap[string] | undefined = (COMMANDS as CommandMap)[
+    command
+  ];
 
   if (handler === undefined) {
     console.error(`Error: Unknown command "${command}".`);
