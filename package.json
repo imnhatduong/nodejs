@@ -1,0 +1,25 @@
+{
+  "name": "inventory-cli",
+  "version": "1.0.0",
+  "description": "CLI tool to manage product inventory with file locking for concurrent access.",
+  "main": "dist/index.js",
+  "bin": {
+    "inventory-cli": "./dist/index.js"
+  },
+  "packageManager": "pnpm@9.0.0",
+  "scripts": {
+    "build": "tsc",
+    "build:watch": "tsc --watch",
+    "dev": "ts-node src/index.ts",
+    "clean": "rm -rf dist"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "typescript": "^5.4.0"
+  },
+  "engines": {
+    "node": ">=16.0.0",
+    "pnpm": ">=8.0.0"
+  },
+  "license": "MIT"
+}
