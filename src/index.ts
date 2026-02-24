@@ -10,7 +10,14 @@ import type { CommandMap } from './types';
 import { releaseLock } from './store';
 
 // Commands
-import { cmdAdd, cmdDelete, cmdList, cmdSell, cmdUpdate } from './commands';
+import {
+  cmdAdd,
+  cmdDelete,
+  cmdList,
+  cmdRestock,
+  cmdSell,
+  cmdUpdate,
+} from './commands';
 
 // Utils
 import { clr } from './utils';
@@ -40,6 +47,9 @@ ${clr('bold', 'STOCK COMMANDS')}
   ${clr('cyan', 'sell')} <id> <qty>
       Record a sale — decreases stock. ${clr('yellow', `⚠ warns when qty < ${LOW_STOCK_THRESHOLD}`)}
       ${clr('gray', 'Example: inventory-cli sell 1 5')}
+  ${clr('cyan', 'restock')} <id> <qty>
+      Add stock — increases quantity.
+      ${clr('gray', 'Example: inventory-cli restock 1 20')}
 
 ${clr('bold', 'QUERY COMMANDS')}
   ${clr('cyan', 'list')} [--low-stock]
@@ -72,6 +82,7 @@ const COMMANDS = {
   update: cmdUpdate,
   delete: cmdDelete,
   sell: cmdSell,
+  restock: cmdRestock,
   help: () => showHelp(),
   '--help': () => showHelp(),
   '-h': () => showHelp(),

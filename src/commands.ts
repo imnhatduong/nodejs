@@ -276,3 +276,31 @@ export function cmdSell(args: string[]): void {
     console.log(msg);
   });
 }
+
+export function cmdRestock(args: string[]): void {
+  if (args.length < 2) {
+    throw new Error(
+      'Usage: inventory-cli restock <id> <quantity>\nExample: inventory-cli restock 1 20',
+    );
+  }
+
+  const id = parseId(args[0]!);
+  const qty = parseQuantity(args[1]!);
+
+  if (qty === 0) throw new Error('Quantity to restock must be greater than 0.');
+
+  withLock(data => {
+    const product = requireById(data.products, id);
+    const before = product.quantity;
+
+    product.quantity += qty;
+    product.updatedAt = now();
+
+    console.log(
+      clr(
+        'green',
+        `✓ Restocked "${product.name}" +${qty}. Stock: ${before} → ${product.quantity}`,
+      ),
+    );
+  });
+}
