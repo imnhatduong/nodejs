@@ -3,13 +3,16 @@
  *   Omit<Product, ...>     — NewProduct: add-command input shape
  *   Partial<Pick<...>>     — UpdatePayload: update-command flags
  *   ReadonlyArray<...>     — SearchResult: immutable query results
+ *   Required<UpdatePayload>— guard: ensure at least one field is set
+ *   Parameters<typeof fn>  — re-use validation fn signatures in tests
+ *   ReturnType             — inferring withLock callback return implicitly
  */
 
 // Constants
 import { LOW_STOCK_THRESHOLD } from './constants';
 
 // Types
-import type { Product, NewProduct, SearchResult, UpdatePayload } from './types';
+import type { Product, NewProduct, SearchResult, UpdatePayload, ImmutableProduct } from './types';
 
 // Store
 import { withLock, withReadLock } from './store';
@@ -302,5 +305,35 @@ export function cmdRestock(args: string[]): void {
         `✓ Restocked "${product.name}" +${qty}. Stock: ${before} → ${product.quantity}`,
       ),
     );
+  });
+}
+
+/**
+ * cmdSearch — inventory-cli search <query>
+ *
+ * SearchResult = ReadonlyArray<ImmutableProduct> —
+ * immutable list of immutable objects passed to renderTable.
+ */
+export function cmdSearch(args: string[]): void {
+  if (args.length < 1) {
+    throw new Error('Usage: inventory-cli search <query>\nExample: inventory-cli search "mouse"');
+  }
+
+  const query = args[0]!.trim();
+  if (!query) throw new Error("Search query cannot be empty.");
+
+  withReadLock(data => {
+    const results: SearchResult = data.products.filter(
+      (p): p is ImmutableProduct =>
+        p.name.toLowerCase().includes(query.toLowerCase()),
+    );
+
+    const count = results.length;
+    console.log("\n" + clr("bold",
+      `🔍 Search: "${query}"  (${count} result${count !== 1 ? "s" : ""} found)`,
+    ) + "\n");
+
+    renderTable(results, LOW_STOCK_THRESHOLD);
+    console.log("");
   });
 }

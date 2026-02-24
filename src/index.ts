@@ -15,6 +15,7 @@ import {
   cmdDelete,
   cmdList,
   cmdRestock,
+  cmdSearch,
   cmdSell,
   cmdUpdate,
 } from './commands';
@@ -55,6 +56,9 @@ ${clr('bold', 'QUERY COMMANDS')}
   ${clr('cyan', 'list')} [--low-stock]
       List all products, or only low-stock items (qty < ${LOW_STOCK_THRESHOLD}).
       ${clr('gray', 'Examples: inventory-cli list  /  inventory-cli list --low-stock')}
+  ${clr('cyan', 'search')} <query>
+      Search products by name (case-insensitive, partial match).
+      ${clr('gray', 'Example: inventory-cli search "mouse"')}
 
 ${clr('bold', 'OTHER')}
   ${clr('cyan', 'help')}   Show this help message.
@@ -83,6 +87,7 @@ const COMMANDS = {
   delete: cmdDelete,
   sell: cmdSell,
   restock: cmdRestock,
+  search: cmdSearch,
   help: () => showHelp(),
   '--help': () => showHelp(),
   '-h': () => showHelp(),
