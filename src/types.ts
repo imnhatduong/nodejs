@@ -153,3 +153,25 @@ export type Optional<T> = T | undefined;
  * Strips null & undefined; used after a guard to narrow Optional<T>.
  */
 export type Defined<T> = NonNullable<T>;
+
+export type ColorName =
+  | 'reset'
+  | 'bold'
+  | 'dim'
+  | 'red'
+  | 'green'
+  | 'yellow'
+  | 'cyan'
+  | 'white'
+  | 'gray';
+
+/**
+ * Column is typed with `key: DisplayProductKey` — an Extract<> alias.
+ * If someone adds a column using a field that isn't in DisplayProductKey,
+ * TypeScript will refuse to compile it.
+ */
+export interface Column {
+  readonly key: DisplayProductKey;
+  readonly label: string;
+  width: number; // mutable so we can widen Name column
+}

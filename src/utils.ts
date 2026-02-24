@@ -1,5 +1,5 @@
 import { ANSI } from './constants';
-import { ColorName } from './types';
+import { ColorName, DisplayProductKey, ProductRow } from './types';
 
 /** Wraps text in an ANSI color, then resets. */
 export function clr(color: ColorName, text: string | number): string {
@@ -28,4 +28,35 @@ export function parseQuantity(raw: string): number {
 
 export function now(): string {
   return new Date().toISOString();
+}
+
+function fmtDate(iso: string): string {
+  return iso.replace('T', ' ').slice(0, 19);
+}
+
+/**
+ * Formats a single product field for display.
+ *
+ * `key` is constrained to DisplayProductKey (an Extract<> alias) so the
+ * compiler will catch any attempt to pass a non-displayed field like "id"
+ * through a path that shouldn't touch it.
+ */
+export function fmtField(
+  key: DisplayProductKey,
+  value: ProductRow[DisplayProductKey],
+): string {
+  if (key === 'price') return `$${(value as number).toFixed(2)}`;
+  if (key === 'createdAt') return fmtDate(value as string);
+  if (key === 'updatedAt') return fmtDate(value as string);
+  return String(value);
+}
+
+export function parseId(raw: string): number {
+  const id = Number(raw);
+  if (!Number.isInteger(id) || id <= 0) {
+    throw new Error(
+      `Invalid ID "${raw}". Must be a positive integer (e.g. 1, 2, 3).`,
+    );
+  }
+  return id;
 }
