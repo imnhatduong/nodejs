@@ -10,7 +10,7 @@ import type { CommandMap } from './types';
 import { releaseLock } from './store';
 
 // Commands
-import { cmdAdd, cmdList } from './commands';
+import { cmdAdd, cmdList, cmdUpdate } from './commands';
 
 // Utils
 import { clr } from './utils';
@@ -29,6 +29,9 @@ ${clr('bold', 'PRODUCT COMMANDS')}
   ${clr('cyan', 'add')} <n> <price> <qty>
       Add a new product to the catalog.
       ${clr('gray', 'Example: inventory-cli add "Wireless Mouse" 25.99 50')}
+  ${clr('cyan', 'update')} <id> [--name <n>] [--price <p>] [--quantity <q>]
+      Update product name, price, or quantity.
+      ${clr('gray', 'Example: inventory-cli update 1 --name "Bluetooth Mouse" --price 29.99')}
 
 ${clr('bold', 'QUERY COMMANDS')}
   ${clr('cyan', 'list')} [--low-stock]
@@ -58,6 +61,7 @@ ${clr('bold', 'STORAGE')}
 const COMMANDS = {
   add: cmdAdd,
   list: cmdList,
+  update: cmdUpdate,
   help: () => showHelp(),
   '--help': () => showHelp(),
   '-h': () => showHelp(),

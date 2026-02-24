@@ -8,7 +8,7 @@
 import { LOW_STOCK_THRESHOLD } from './constants';
 
 // Types
-import type { Product, NewProduct, SearchResult } from './types';
+import type { Product, NewProduct, SearchResult, UpdatePayload } from './types';
 
 // Store
 import { withLock, withReadLock } from './store';
@@ -17,7 +17,17 @@ import { withLock, withReadLock } from './store';
 import { renderTable } from './ui';
 
 // Utils
-import { clr, now, parsePrice, parseQuantity } from './utils';
+import {
+  clr,
+  fmtField,
+  now,
+  parseId,
+  parsePrice,
+  parseQuantity,
+} from './utils';
+
+// Helpers
+import { requireById } from './helpers';
 
 /**
  * cmdAdd — inventory-cli add <n> <price> <quantity>
@@ -106,5 +116,95 @@ export function cmdList(args: string[]): void {
       console.log('  ' + clr('green', '✓ All products have sufficient stock.'));
     }
     console.log('');
+  });
+}
+
+/**
+ * cmdUpdate — inventory-cli update <id> [--name <n>] [--price <p>] [--quantity <q>]
+ *
+ * Parses flags into UpdatePayload = Partial<Pick<Product, "name"|"price"|"quantity">>.
+ * At least one field must be set; we check with Object.keys(payload).length.
+ */
+export function cmdUpdate(args: string[]): void {
+  if (args.length < 1) {
+    throw new Error(
+      'Usage: inventory-cli update <id> [--name <n>] [--price <p>] [--quantity <q>]\n' +
+        'Example: inventory-cli update 1 --name "Bluetooth Mouse" --price 29.99',
+    );
+  }
+
+  const id: number = parseId(args[0]!);
+
+  // Build UpdatePayload incrementally — Partial<Pick<...>> means all fields optional
+  const payload: UpdatePayload = {};
+
+  for (let i = 1; i < args.length; i++) {
+    const flag = args[i]!;
+    const val = args[i + 1];
+
+    if (flag === '--name') {
+      if (val === undefined || val.startsWith('--'))
+        throw new Error('--name requires a value.');
+      payload.name = val.trim();
+      i++;
+    } else if (flag === '--price') {
+      if (val === undefined || val.startsWith('--'))
+        throw new Error('--price requires a value.');
+      payload.price = parsePrice(val);
+      i++;
+    } else if (flag === '--quantity') {
+      if (val === undefined || val.startsWith('--'))
+        throw new Error('--quantity requires a value.');
+      payload.quantity = parseQuantity(val);
+      i++;
+    } else {
+      throw new Error(
+        `Unknown flag "${flag}". Valid: --name, --price, --quantity`,
+      );
+    }
+  }
+
+  // Guard: at least one field must be present
+  if (Object.keys(payload).length === 0) {
+    throw new Error(
+      'No fields to update. Provide at least one of: --name, --price, --quantity',
+    );
+  }
+
+  withLock(data => {
+    const product = requireById(data.products, id);
+
+    if (payload.name !== undefined) {
+      if (!payload.name) throw new Error('Product name cannot be empty.');
+      const conflict = data.products.find(
+        p =>
+          p.id !== id && p.name.toLowerCase() === payload.name!.toLowerCase(),
+      );
+      if (conflict !== undefined) {
+        throw new Error(
+          `Another product is already named "${payload.name}" (ID: ${conflict.id}).`,
+        );
+      }
+      product.name = payload.name;
+    }
+
+    if (payload.price !== undefined) product.price = payload.price;
+    if (payload.quantity !== undefined) product.quantity = payload.quantity;
+
+    product.updatedAt = now();
+
+    // Build change summary using fmtField with the UpdatePayload keys
+    const summary = (
+      Object.entries(payload) as Array<
+        [keyof UpdatePayload, UpdatePayload[keyof UpdatePayload]]
+      >
+    )
+      .map(([k, v]) => {
+        const key = k as 'name' | 'price' | 'quantity';
+        return `${key}=${fmtField(key, v as Product[typeof key])}`;
+      })
+      .join(', ');
+
+    console.log(clr('green', `✓ Product ${id} updated (${summary})`));
   });
 }
