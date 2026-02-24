@@ -1,55 +1,54 @@
 #!/usr/bin/env node
 
-import { withLock, withReadLock } from './store';
-import type { CommandMap, NewProduct, Product } from './types';
+// Types
+import type { CommandMap } from './types';
+
+// Store
+import { releaseLock } from './store';
+
+// Commands
+import { cmdAdd } from './commands';
+
+// Utils
+import { clr } from './utils';
 
 function showHelp(): void {
-  console.log('Inventory CLI - Manage your inventory with ease!\n');
+  console.log(`
+${clr('bold', '╔══════════════════════════════════════╗')}
+${clr('bold', '║        Inventory Management CLI      ║')}
+${clr('bold', '╚══════════════════════════════════════╝')}
+${clr('gray', 'Track products, stock levels, prices, and sales.')}
+
+${clr('bold', 'USAGE')}
+  inventory-cli <command> [arguments]
+
+${clr('bold', 'PRODUCT COMMANDS')}
+  ${clr('cyan', 'add')} <n> <price> <qty>
+      Add a new product to the catalog.
+      ${clr('gray', 'Example: inventory-cli add "Wireless Mouse" 25.99 50')}
+
+${clr('bold', 'OTHER')}
+  ${clr('cyan', 'help')}   Show this help message.
+
+${clr('bold', 'STORAGE')}
+  Data  → ${clr('yellow', 'inventory.json')}
+  Lock  → ${clr('yellow', 'inventory.lock')}
+  (both auto-created in the current working directory)
+`);
 }
 
+/**
+ * CommandMap = Record<string, CommandHandler>
+ *
+ * Every value must satisfy (args: string[]) => void.
+ * showHelp takes no args, so we wrap it in a zero-arg lambda.
+ *
+ * `satisfies CommandMap` validates the shape without widening the
+ * inferred literal type — so COMMANDS["add"] is still typed as
+ * typeof cmdAdd rather than just CommandHandler.
+ */
 const COMMANDS = {
-  read: () => {
-    withReadLock(data => {
-      // SearchResult = ReadonlyArray<ImmutableProduct>
-      const results = [...data.products];
-
-      const title = `All Products  (${results.length} total)`;
-
-      console.log(title);
-    });
-  },
-  write: () => {
-    const incoming: NewProduct = {
-      name: 'Sample Product Iphone 15 Pro Max',
-      price: 9.99,
-      quantity: 100,
-    };
-
-    withLock(data => {
-      const dupe = data.products.find(
-        p => p.name.toLowerCase() === incoming.name.toLowerCase(),
-      );
-      if (dupe !== undefined) {
-        throw new Error(
-          `A product named "${incoming.name}" already exists (ID: ${dupe.id}). ` +
-            `Use 'update ${dupe.id} --name ...' to rename it.`,
-        );
-      }
-
-      data.lastId += 1;
-
-      // Spread NewProduct + add the generated fields → complete Product
-      const product: Product = {
-        ...incoming,
-        id: data.lastId,
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
-      };
-
-      data.products.push(product);
-      console.log(`Product added successfully (ID: ${product.id})`);
-    });
-  },
+  add: cmdAdd,
   help: () => showHelp(),
   '--help': () => showHelp(),
   '-h': () => showHelp(),
@@ -61,7 +60,7 @@ function main(): void {
   const args = argv.slice(1);
 
   if (!command) {
-    console.error('Error: No command provided.\n');
+    console.error(clr('red', '  Error: No command provided.\n'));
     showHelp();
     process.exit(1);
   }
@@ -72,16 +71,22 @@ function main(): void {
   ];
 
   if (handler === undefined) {
-    console.error(`Error: Unknown command "${command}".`);
-    console.error(`Run "inventory-cli help" for usage.\n`);
+    console.error(clr('red', `  Error: Unknown command "${command}".`));
+    console.error(`  Run ${clr('cyan', 'inventory-cli help')} for usage.\n`);
     process.exit(1);
   }
 
   try {
     handler(args);
   } catch (err: unknown) {
+    try {
+      releaseLock();
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : String(err);
+      console.error(clr('red', `  Error: ${message}`));
+    }
     const message = err instanceof Error ? err.message : String(err);
-    console.error(`Error: ${message}`);
+    console.error(clr('red', `  Error: ${message}`));
     process.exit(1);
   }
 }
