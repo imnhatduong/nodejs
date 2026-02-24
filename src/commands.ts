@@ -227,3 +227,52 @@ export function cmdDelete(args: string[]): void {
     console.log(clr('green', `✓ Deleted "${removed.name}" (ID: ${id})`));
   });
 }
+
+/**
+ * cmdSell — inventory-cli sell <id> <quantity>
+ *
+ * Uses withLock (critical for concurrency correctness).
+ */
+export function cmdSell(args: string[]): void {
+  if (args.length < 2) {
+    throw new Error(
+      'Usage: inventory-cli sell <id> <quantity>\nExample: inventory-cli sell 1 5',
+    );
+  }
+
+  const id = parseId(args[0]!);
+  const qty = parseQuantity(args[1]!);
+
+  if (qty === 0) throw new Error('Quantity to sell must be greater than 0.');
+
+  withLock(data => {
+    const product = requireById(data.products, id);
+
+    if (product.quantity < qty) {
+      throw new Error(
+        `Insufficient stock for "${product.name}". ` +
+          `Requested: ${qty}, Available: ${product.quantity}.`,
+      );
+    }
+
+    const before = product.quantity;
+    product.quantity -= qty;
+    product.updatedAt = now();
+
+    let msg = clr(
+      'green',
+      `✓ Sold ${qty}× "${product.name}". Stock: ${before} → ${product.quantity}`,
+    );
+
+    if (product.quantity < LOW_STOCK_THRESHOLD) {
+      msg +=
+        '\n  ' +
+        clr(
+          'yellow',
+          `⚠ Low stock alert! Only ${product.quantity} unit(s) remaining.`,
+        );
+    }
+
+    console.log(msg);
+  });
+}
