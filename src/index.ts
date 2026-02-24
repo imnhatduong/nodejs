@@ -1,5 +1,8 @@
 #!/usr/bin/env node
 
+// Constants
+import { LOW_STOCK_THRESHOLD } from './constants';
+
 // Types
 import type { CommandMap } from './types';
 
@@ -7,7 +10,7 @@ import type { CommandMap } from './types';
 import { releaseLock } from './store';
 
 // Commands
-import { cmdAdd } from './commands';
+import { cmdAdd, cmdList } from './commands';
 
 // Utils
 import { clr } from './utils';
@@ -26,6 +29,11 @@ ${clr('bold', 'PRODUCT COMMANDS')}
   ${clr('cyan', 'add')} <n> <price> <qty>
       Add a new product to the catalog.
       ${clr('gray', 'Example: inventory-cli add "Wireless Mouse" 25.99 50')}
+
+${clr('bold', 'QUERY COMMANDS')}
+  ${clr('cyan', 'list')} [--low-stock]
+      List all products, or only low-stock items (qty < ${LOW_STOCK_THRESHOLD}).
+      ${clr('gray', 'Examples: inventory-cli list  /  inventory-cli list --low-stock')}
 
 ${clr('bold', 'OTHER')}
   ${clr('cyan', 'help')}   Show this help message.
@@ -49,6 +57,7 @@ ${clr('bold', 'STORAGE')}
  */
 const COMMANDS = {
   add: cmdAdd,
+  list: cmdList,
   help: () => showHelp(),
   '--help': () => showHelp(),
   '-h': () => showHelp(),

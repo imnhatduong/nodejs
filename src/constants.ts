@@ -51,3 +51,4 @@ export const BASE_COLUMNS = [
   { key: 'updatedAt', label: 'Updated At', width: 20 },
 ] satisfies Column[];
 
+export const LOW_STOCK_THRESHOLD = 5 as const;

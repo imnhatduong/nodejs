@@ -1,11 +1,22 @@
 /**
  * Utility types used here:
  *   Omit<Product, ...>     — NewProduct: add-command input shape
+ *   ReadonlyArray<...>     — SearchResult: immutable query results
  */
 
-import type { Product, NewProduct } from './types';
+// Constants
+import { LOW_STOCK_THRESHOLD } from './constants';
 
-import { withLock } from './store';
+// Types
+import type { Product, NewProduct, SearchResult } from './types';
+
+// Store
+import { withLock, withReadLock } from './store';
+
+// UI
+import { renderTable } from './ui';
+
+// Utils
 import { clr, now, parsePrice, parseQuantity } from './utils';
 
 /**
@@ -57,5 +68,43 @@ export function cmdAdd(args: string[]): void {
     console.log(
       clr('green', `✓ Product added successfully (ID: ${product.id})`),
     );
+  });
+}
+
+/**
+ * cmdList — inventory-cli list [--low-stock]
+ *
+ * Returns SearchResult = ReadonlyArray<ImmutableProduct> internally.
+ * The renderer accepts ReadonlyArray so it can never mutate what it displays.
+ */
+export function cmdList(args: string[]): void {
+  const lowStockOnly = args.includes('--low-stock');
+
+  const unknownFlags = args.filter(
+    a => a.startsWith('--') && a !== '--low-stock',
+  );
+  if (unknownFlags.length > 0) {
+    throw new Error(
+      `Unknown flag(s): ${unknownFlags.join(', ')}. Only --low-stock is supported.`,
+    );
+  }
+
+  withReadLock(data => {
+    // SearchResult = ReadonlyArray<ImmutableProduct>
+    const results: SearchResult = lowStockOnly
+      ? data.products.filter(p => p.quantity < LOW_STOCK_THRESHOLD)
+      : [...data.products];
+
+    const title = lowStockOnly
+      ? `📦 Low Stock Products  (threshold: qty < ${LOW_STOCK_THRESHOLD})`
+      : `📦 All Products  (${results.length} total)`;
+
+    console.log('\n' + clr('bold', title) + '\n');
+    renderTable(results, LOW_STOCK_THRESHOLD);
+
+    if (lowStockOnly && results.length === 0) {
+      console.log('  ' + clr('green', '✓ All products have sufficient stock.'));
+    }
+    console.log('');
   });
 }
