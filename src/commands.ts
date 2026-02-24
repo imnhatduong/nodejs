@@ -1,6 +1,7 @@
 /**
  * Utility types used here:
  *   Omit<Product, ...>     — NewProduct: add-command input shape
+ *   Partial<Pick<...>>     — UpdatePayload: update-command flags
  *   ReadonlyArray<...>     — SearchResult: immutable query results
  */
 
@@ -206,5 +207,23 @@ export function cmdUpdate(args: string[]): void {
       .join(', ');
 
     console.log(clr('green', `✓ Product ${id} updated (${summary})`));
+  });
+}
+
+export function cmdDelete(args: string[]): void {
+  if (args.length < 1) {
+    throw new Error(
+      'Usage: inventory-cli delete <id>\nExample: inventory-cli delete 1',
+    );
+  }
+
+  const id = parseId(args[0]!);
+
+  withLock(data => {
+    const idx = data.products.findIndex(p => p.id === id);
+    if (idx === -1) throw new Error(`Product with ID ${id} not found.`);
+
+    const [removed] = data.products.splice(idx, 1) as [Product, ...Product[]];
+    console.log(clr('green', `✓ Deleted "${removed.name}" (ID: ${id})`));
   });
 }
