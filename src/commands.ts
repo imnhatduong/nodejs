@@ -9,7 +9,7 @@
  */
 
 // Constants
-import { LOW_STOCK_THRESHOLD } from './constants';
+import { LOW_STOCK_THRESHOLD } from './constants.js';
 
 // Types
 import type {
@@ -18,13 +18,13 @@ import type {
   SearchResult,
   UpdatePayload,
   ImmutableProduct,
-} from './types';
+} from './types.js';
 
 // Store
-import { withLock, withReadLock } from './store';
+import { withLock, withReadLock } from './store.js';
 
 // UI
-import { renderTable } from './ui';
+import { renderTable } from './ui.js';
 
 // Utils
 import {
@@ -34,10 +34,10 @@ import {
   parseId,
   parsePrice,
   parseQuantity,
-} from './utils';
+} from './utils.js';
 
 // Helpers
-import { requireById } from './helpers';
+import { requireById } from './helpers.js';
 
 /**
  * cmdAdd — inventory-cli add <n> <price> <quantity>

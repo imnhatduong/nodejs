@@ -2,8 +2,8 @@
   "compilerOptions": {
     /* Runtime target */
     "target": "ES2022",
-    "module": "CommonJS",
-    "moduleResolution": "Node",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
 
     /* Project structure */
     "rootDir": "./src",
@@ -20,6 +20,7 @@
 
     /* Output */
     "sourceMap": true,
+    "declaration": false,
     "removeComments": false,
 
     /* Node */
@@ -29,7 +30,8 @@
     "forceConsistentCasingInFileNames": true,
 
     /* Quality of life */
-    "resolveJsonModule": true
+    "resolveJsonModule": true,
+    "verbatimModuleSyntax": true
   },
   "include": ["src"],
   "exclude": ["node_modules", "dist", "**/*.test.ts"]

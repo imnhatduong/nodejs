@@ -1,4 +1,4 @@
-import { Defined, Optional, Product } from './types';
+import type { Defined, Optional, Product } from './types.js';
 
 /**
  * findById — returns Optional<Product> (T | undefined).

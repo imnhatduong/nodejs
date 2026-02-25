@@ -1,11 +1,11 @@
 // Constants
-import { BASE_COLUMNS } from './constants';
+import { BASE_COLUMNS } from './constants.js';
 
 // Types
-import type { ImmutableProduct, ProductRow, Column } from './types';
+import type { ImmutableProduct, ProductRow, Column } from './types.js';
 
 // Utils
-import { clr, fmtField } from './utils';
+import { clr, fmtField } from './utils.js';
 
 /**
  * Accepts ReadonlyArray<ImmutableProduct> — a doubly-immutable list.

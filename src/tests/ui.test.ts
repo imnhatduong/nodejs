@@ -1,7 +1,7 @@
 import { describe, it, beforeEach, afterEach, mock } from 'node:test';
 import assert from 'node:assert';
-import { renderTable } from '../ui';
-import type { ImmutableProduct } from '../types';
+import { renderTable } from '../ui.js';
+import type { ImmutableProduct } from '../types.js';
 
 describe('UI', () => {
   let consoleOutputs: string[];
@@ -38,7 +38,7 @@ describe('UI', () => {
       {
         id: 3,
         name: 'USB-C Hub',
-        price: 45.50,
+        price: 45.5,
         quantity: 15,
         createdAt: '2024-01-15T12:00:00.000Z',
         updatedAt: '2024-01-15T12:00:00.000Z',

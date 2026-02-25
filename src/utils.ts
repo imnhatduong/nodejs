@@ -1,5 +1,5 @@
-import { ANSI } from './constants';
-import { ColorName, DisplayProductKey, ProductRow } from './types';
+import { ANSI } from './constants.js';
+import type { ColorName, DisplayProductKey, ProductRow } from './types.js';
 
 /** Wraps text in an ANSI color, then resets. */
 export function clr(color: ColorName, text: string | number): string {

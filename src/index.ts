@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 
 // Constants
-import { LOW_STOCK_THRESHOLD } from './constants';
+import { LOW_STOCK_THRESHOLD } from './constants.js';
 
 // Types
-import type { CommandMap } from './types';
+import type { CommandMap } from './types.js';
 
 // Store
-import { releaseLock } from './store';
+import { releaseLock } from './store.js';
 
 // Commands
 import {
@@ -18,10 +18,10 @@ import {
   cmdSearch,
   cmdSell,
   cmdUpdate,
-} from './commands';
+} from './commands.js';
 
 // Utils
-import { clr } from './utils';
+import { clr } from './utils.js';
 
 function showHelp(): void {
   console.log(`
@@ -105,9 +105,8 @@ function main(): void {
   }
 
   // Index into CommandMap — may be undefined
-  const handler: CommandMap[string] | undefined = (COMMANDS as CommandMap)[
-    command
-  ];
+  const handler: CommandMap[string] | undefined =
+    COMMANDS[command as keyof typeof COMMANDS];
 
   if (handler === undefined) {
     console.error(clr('red', `  Error: Unknown command "${command}".`));

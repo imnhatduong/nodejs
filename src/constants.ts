@@ -1,5 +1,5 @@
 import path from 'path';
-import type { ColorName, Column, InventoryData } from './types';
+import type { ColorName, Column, InventoryData } from './types.js';
 
 export const getInventoryFile = (): string =>
   process.env.INVENTORY_FILE_PATH || path.join(process.cwd(), 'inventory.json');
