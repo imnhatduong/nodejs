@@ -46,9 +46,9 @@ inventory-cli/
 │   ├── constants.ts       # File paths, ANSI codes, column definitions, thresholds
 │   ├── store.ts           # File lock + read/write + withLock<T> / withReadLock<T>
 │   ├── commands.ts        # All command implementations
-│   ├── helpers.ts         # Utility functions (requireById, etc.)
+│   ├── helpers.ts         # Helpers functions (requireById, etc.)
 │   ├── ui.ts              # ANSI colors, table renderer, field formatter
-│   ├── utils.ts           # Parsing, formatting, date utilities
+│   ├── utils.ts           # Utility functions
 │   ├── index.ts           # CLI entry point & command router
 │   └── tests/
 │       ├── setup.ts           # Test environment setup & cleanup
@@ -89,6 +89,9 @@ inventory-cli/
 # Clone the repository
 git clone <repo-url>
 cd nodejs-training
+
+# Checkout to inventory-management branch
+git checkout inventory-management
 
 # Install dependencies with pnpm
 pnpm install
