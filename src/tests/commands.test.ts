@@ -18,7 +18,7 @@ import {
   cmdRestock,
   cmdSearch,
 } from '../commands';
-import type { InventoryData } from '../types';
+import type { InventoryData } from '../types.js';
 import { cleanupTestArtifacts } from './setup';
 
 describe('Commands', () => {

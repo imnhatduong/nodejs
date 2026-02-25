@@ -6,7 +6,7 @@
  */
 
 import fs from 'fs';
-import { getInventoryFile, getLockFile } from '../constants';
+import { getInventoryFile, getLockFile } from '../constants.js';
 
 /**
  * Clean up test artifacts before running tests

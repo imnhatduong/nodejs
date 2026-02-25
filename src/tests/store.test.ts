@@ -9,9 +9,9 @@ const lockFile = path.join(process.cwd(), 'inventory-store.test.lock');
 process.env.INVENTORY_FILE_PATH = inventoryFile;
 process.env.LOCK_FILE_PATH = lockFile;
 
-import { withLock, withReadLock, releaseLock } from '../store';
-import { DEFAULT_INVENTORY } from '../constants';
-import type { InventoryData } from '../types';
+import { withLock, withReadLock, releaseLock } from '../store.js';
+import { DEFAULT_INVENTORY } from '../constants.js';
+import type { InventoryData } from '../types.js';
 import { cleanupTestArtifacts } from './setup';
 
 describe('Store', () => {

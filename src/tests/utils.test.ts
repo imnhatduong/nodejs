@@ -7,7 +7,7 @@ import {
   now,
   fmtField,
   parseId,
-} from '../utils';
+} from '../utils.js';
 
 describe('Utils', () => {
   describe('clr', () => {
@@ -23,7 +23,17 @@ describe('Utils', () => {
     });
 
     it('should support all color names', () => {
-      const colors: Array<'red' | 'green' | 'yellow' | 'cyan' | 'white' | 'gray' | 'bold' | 'dim' | 'reset'> = [
+      const colors: Array<
+        | 'red'
+        | 'green'
+        | 'yellow'
+        | 'cyan'
+        | 'white'
+        | 'gray'
+        | 'bold'
+        | 'dim'
+        | 'reset'
+      > = [
         'red',
         'green',
         'yellow',
@@ -47,7 +57,7 @@ describe('Utils', () => {
       assert.strictEqual(parsePrice('25.99'), 25.99);
       assert.strictEqual(parsePrice('10'), 10);
       assert.strictEqual(parsePrice('0'), 0);
-      assert.strictEqual(parsePrice('100.50'), 100.50);
+      assert.strictEqual(parsePrice('100.50'), 100.5);
     });
 
     it('should round to 2 decimal places', () => {

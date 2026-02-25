@@ -4,7 +4,7 @@
 
 import fs from 'fs';
 
-import type { InventoryData, LockFileData, Optional } from './types';
+import type { InventoryData, LockFileData, Optional } from './types.js';
 import {
   DEFAULT_INVENTORY,
   getInventoryFile,
@@ -12,7 +12,7 @@ import {
   LOCK_RETRY_MS,
   LOCK_STALE_MS,
   LOCK_TIMEOUT_MS,
-} from './constants';
+} from './constants.js';
 
 function initInventoryFile(): void {
   const inventoryFile = getInventoryFile();

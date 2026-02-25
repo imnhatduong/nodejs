@@ -1,7 +1,7 @@
 import { describe, it, beforeEach } from 'node:test';
 import assert from 'node:assert';
-import { findById, requireById } from '../helpers';
-import type { Product } from '../types';
+import { findById, requireById } from '../helpers.js';
+import type { Product } from '../types.js';
 
 describe('Helpers', () => {
   let mockProducts: Product[];
@@ -75,10 +75,9 @@ describe('Helpers', () => {
     });
 
     it('should throw error for non-existent ID', () => {
-      assert.throws(
-        () => requireById(mockProducts, 999),
-        { message: /Product with ID 999 not found/ }
-      );
+      assert.throws(() => requireById(mockProducts, 999), {
+        message: /Product with ID 999 not found/,
+      });
     });
 
     it('should include helpful message in error', () => {
@@ -94,10 +93,9 @@ describe('Helpers', () => {
     });
 
     it('should throw error for zero ID', () => {
-      assert.throws(
-        () => requireById(mockProducts, 0),
-        { message: /Product with ID 0 not found/ }
-      );
+      assert.throws(() => requireById(mockProducts, 0), {
+        message: /Product with ID 0 not found/,
+      });
     });
 
     it('should return product that can be used without null checks', () => {
@@ -115,10 +113,9 @@ describe('Helpers', () => {
     it('should handle empty product list', () => {
       const emptyProducts: Product[] = [];
       assert.strictEqual(findById(emptyProducts, 1), undefined);
-      assert.throws(
-        () => requireById(emptyProducts, 1),
-        { message: /Product with ID 1 not found/ }
-      );
+      assert.throws(() => requireById(emptyProducts, 1), {
+        message: /Product with ID 1 not found/,
+      });
     });
 
     it('should work with single product', () => {
