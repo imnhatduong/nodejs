@@ -7,17 +7,18 @@ import fs from 'fs';
 import type { InventoryData, LockFileData, Optional } from './types';
 import {
   DEFAULT_INVENTORY,
-  INVENTORY_FILE,
-  LOCK_FILE,
+  getInventoryFile,
+  getLockFile,
   LOCK_RETRY_MS,
   LOCK_STALE_MS,
   LOCK_TIMEOUT_MS,
 } from './constants';
 
 function initInventoryFile(): void {
-  if (!fs.existsSync(INVENTORY_FILE)) {
+  const inventoryFile = getInventoryFile();
+  if (!fs.existsSync(inventoryFile)) {
     fs.writeFileSync(
-      INVENTORY_FILE,
+      inventoryFile,
       JSON.stringify(DEFAULT_INVENTORY, null, 2),
       'utf8',
     );
@@ -33,7 +34,7 @@ function initInventoryFile(): void {
 function readInventory(): InventoryData {
   initInventoryFile();
 
-  const raw = fs.readFileSync(INVENTORY_FILE, 'utf8');
+  const raw = fs.readFileSync(getInventoryFile(), 'utf8');
 
   // JSON.parse returns `any`; we widen to a loose record for migration
   let data: Partial<InventoryData> & Record<string, unknown>;
@@ -60,7 +61,7 @@ function readInventory(): InventoryData {
 }
 
 function writeInventory(data: InventoryData): void {
-  fs.writeFileSync(INVENTORY_FILE, JSON.stringify(data, null, 2), 'utf8');
+  fs.writeFileSync(getInventoryFile(), JSON.stringify(data, null, 2), 'utf8');
 }
 
 /**
@@ -71,7 +72,7 @@ function writeInventory(data: InventoryData): void {
  */
 function readLockFile(): Optional<Partial<LockFileData>> {
   try {
-    const raw = fs.readFileSync(LOCK_FILE, 'utf8');
+    const raw = fs.readFileSync(getLockFile(), 'utf8');
     return JSON.parse(raw) as Partial<LockFileData>;
   } catch {
     return undefined;
@@ -79,12 +80,14 @@ function readLockFile(): Optional<Partial<LockFileData>> {
 }
 
 function acquireLock(): void {
+  if (process.env.NO_LOCK === '1') return;
+
   const waitStart = Date.now();
 
   while (true) {
     try {
       // O_EXCL: atomic exclusive create — only one process succeeds
-      const fd = fs.openSync(LOCK_FILE, 'wx');
+      const fd = fs.openSync(getLockFile(), 'wx');
       const payload: LockFileData = { pid: process.pid, ts: Date.now() };
       fs.writeSync(fd, JSON.stringify(payload));
       fs.closeSync(fd);
@@ -102,7 +105,7 @@ function acquireLock(): void {
         const age = ts !== undefined ? Date.now() - ts : Infinity;
 
         if (age > LOCK_STALE_MS) {
-          fs.unlinkSync(LOCK_FILE); // stale — force release
+          fs.unlinkSync(getLockFile()); // stale — force release
           continue;
         }
       } else {
@@ -128,7 +131,7 @@ function acquireLock(): void {
 
 export function releaseLock(): void {
   try {
-    fs.unlinkSync(LOCK_FILE);
+    fs.unlinkSync(getLockFile());
   } catch (err: unknown) {
     const nodeErr = err as NodeJS.ErrnoException;
     if (nodeErr.code !== 'ENOENT') {

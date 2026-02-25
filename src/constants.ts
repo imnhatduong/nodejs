@@ -1,10 +1,10 @@
 import path from 'path';
 import type { ColorName, Column, InventoryData } from './types';
 
-export const INVENTORY_FILE: string = path.join(
-  process.cwd(),
-  'inventory.json',
-);
+export const getInventoryFile = (): string =>
+  process.env.INVENTORY_FILE_PATH || path.join(process.cwd(), 'inventory.json');
+
+export const INVENTORY_FILE: string = getInventoryFile();
 
 /**
  * satisfies ensures the literal conforms to InventoryData at compile time
@@ -15,7 +15,10 @@ export const DEFAULT_INVENTORY = {
   products: [],
 } satisfies InventoryData;
 
-export const LOCK_FILE: string = path.join(process.cwd(), 'inventory.lock');
+export const getLockFile = (): string =>
+  process.env.LOCK_FILE_PATH || path.join(process.cwd(), 'inventory.lock');
+
+export const LOCK_FILE: string = getLockFile();
 
 export const LOCK_TIMEOUT_MS = 10_000;
 export const LOCK_RETRY_MS = 50;

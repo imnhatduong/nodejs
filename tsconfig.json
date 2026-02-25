@@ -1,34 +1,36 @@
 {
   "compilerOptions": {
+    /* Runtime target */
     "target": "ES2022",
-    "module": "commonjs",
-    "lib": ["ES2022"],
-    "outDir": "./dist",
-    "rootDir": "./src",
+    "module": "CommonJS",
+    "moduleResolution": "Node",
 
-    /* Strictness */
+    /* Project structure */
+    "rootDir": "./src",
+    "outDir": "./dist",
+
+    /* Strict production settings */
     "strict": true,
-    "noImplicitAny": true,
-    "noImplicitReturns": true,
-    "noImplicitOverride": true,
     "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": true,
+    "noImplicitOverride": true,
+    "noImplicitReturns": true,
     "noUnusedLocals": true,
     "noUnusedParameters": true,
-    "exactOptionalPropertyTypes": true,
-    "strictNullChecks": true,
 
     /* Output */
-    "declaration": true,
-    "declarationMap": true,
     "sourceMap": true,
     "removeComments": false,
 
-    /* Module resolution */
+    /* Node */
+    "types": ["node"],
     "esModuleInterop": true,
     "skipLibCheck": true,
     "forceConsistentCasingInFileNames": true,
+
+    /* Quality of life */
     "resolveJsonModule": true
   },
-  "include": ["src/**/*"],
-  "exclude": ["node_modules", "dist", "tests"]
+  "include": ["src"],
+  "exclude": ["node_modules", "dist", "**/*.test.ts"]
 }

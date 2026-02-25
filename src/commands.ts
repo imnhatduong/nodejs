@@ -12,7 +12,13 @@
 import { LOW_STOCK_THRESHOLD } from './constants';
 
 // Types
-import type { Product, NewProduct, SearchResult, UpdatePayload, ImmutableProduct } from './types';
+import type {
+  Product,
+  NewProduct,
+  SearchResult,
+  UpdatePayload,
+  ImmutableProduct,
+} from './types';
 
 // Store
 import { withLock, withReadLock } from './store';
@@ -316,11 +322,13 @@ export function cmdRestock(args: string[]): void {
  */
 export function cmdSearch(args: string[]): void {
   if (args.length < 1) {
-    throw new Error('Usage: inventory-cli search <query>\nExample: inventory-cli search "mouse"');
+    throw new Error(
+      'Usage: inventory-cli search <query>\nExample: inventory-cli search "mouse"',
+    );
   }
 
   const query = args[0]!.trim();
-  if (!query) throw new Error("Search query cannot be empty.");
+  if (!query) throw new Error('Search query cannot be empty.');
 
   withReadLock(data => {
     const results: SearchResult = data.products.filter(
@@ -329,11 +337,16 @@ export function cmdSearch(args: string[]): void {
     );
 
     const count = results.length;
-    console.log("\n" + clr("bold",
-      `🔍 Search: "${query}"  (${count} result${count !== 1 ? "s" : ""} found)`,
-    ) + "\n");
+    console.log(
+      '\n' +
+        clr(
+          'bold',
+          `🔍 Search: "${query}"  (${count} result${count !== 1 ? 's' : ''} found)`,
+        ) +
+        '\n',
+    );
 
     renderTable(results, LOW_STOCK_THRESHOLD);
-    console.log("");
+    console.log('');
   });
 }
