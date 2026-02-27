@@ -30,15 +30,30 @@ router.get("/user/going/:from-:to", (req, res) => {
   res.send(req.params);
 });
 
-router.get("/user/:id", (req, res, next) => {
-  if (req.params.id === "0") {
-    return next("route");
-  }
-  res.send(`User ${req.params.id}`);
-});
+// router.get("/user/:id", (req, res, next) => {
+//   if (req.params.id === "0") {
+//     return next("route");
+//   }
+//   res.send(`User ${req.params.id}`);
+// });
 
-router.get("/user/:id", (req, res) => {
-  res.send("Special handler for user ID 0");
+router.get(
+  "/user/:id",
+  (req, res, next) => {
+    // if the user ID is 0, skip to the next route
+    if (req.params.id === "0") next("route");
+    // otherwise pass the control to the next middleware function in this stack
+    else next();
+  },
+  (req, res, next) => {
+    // send a regular response
+    res.send("regular");
+  },
+);
+
+// handler for the /user/:id path, which sends a special response
+router.get("/user/:id", (req, res, next) => {
+  res.send("special");
 });
 
 // Route path: /example/c
