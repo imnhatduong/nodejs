@@ -29,6 +29,10 @@ app.use("/static", express.static(path.join(__dirname, "public")));
 app.use("/", indexRouter);
 app.use("/users", usersRouter);
 
+app.response.sendStatus = function (statusCode, type, message) {
+  return this.contentType(type).status(statusCode).send(message);
+};
+
 // catch 404 and forward to error handler
 app.use(function (req, res, next) {
   next(createError(404));
