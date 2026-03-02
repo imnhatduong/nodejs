@@ -3,48 +3,123 @@ var express = require("express");
 var path = require("path");
 var cookieParser = require("cookie-parser");
 var logger = require("morgan");
+var helmet = require("helmet");
+var rateLimit = require("express-rate-limit");
 
 var indexRouter = require("./routes/index");
 var usersRouter = require("./routes/users");
 
 var app = express();
 
-const requestTime = function (req, res, next) {
+/**
+ * ---------------------------------------------------
+ * Security & Production Settings
+ * ---------------------------------------------------
+ */
+
+// Disable Express fingerprinting
+app.disable("x-powered-by");
+
+// Trust reverse proxy (needed if behind Nginx/Load Balancer)
+app.set("trust proxy", 1);
+
+// Helmet security headers
+app.use(
+  helmet({
+    contentSecurityPolicy: {
+      directives: {
+        defaultSrc: ["'self'"],
+      },
+    },
+  }),
+);
+
+// Rate limiting (basic global protection)
+const limiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 100, // limit each IP
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
+app.use(limiter);
+
+// Force HTTPS in production
+if (app.get("env") === "production") {
+  app.use((req, res, next) => {
+    if (req.secure) return next();
+    return res.redirect("https://" + req.headers.host + req.url);
+  });
+}
+
+/**
+ * ---------------------------------------------------
+ * Custom Middleware
+ * ---------------------------------------------------
+ */
+
+app.use((req, res, next) => {
   req.requestTime = Date.now();
   next();
-};
+});
 
-app.use(requestTime);
+/**
+ * ---------------------------------------------------
+ * View Engine
+ * ---------------------------------------------------
+ */
 
-// view engine setup
 app.set("views", path.join(__dirname, "views"));
 app.set("view engine", "pug");
 
-app.use(logger("dev"));
-app.use(express.json());
-app.use(express.urlencoded({ extended: false }));
+/**
+ * ---------------------------------------------------
+ * Core Middleware
+ * ---------------------------------------------------
+ */
+
+// Use combined logging format in production
+app.use(logger(app.get("env") === "production" ? "combined" : "dev"));
+
+app.use(express.json({ limit: "10kb" })); // prevent large payload abuse
+app.use(express.urlencoded({ extended: false, limit: "10kb" }));
+
 app.use(cookieParser());
-app.use("/", express.static(path.join(__dirname, "public")));
+
+// Static files
+app.use(express.static(path.join(__dirname, "public")));
+
+/**
+ * ---------------------------------------------------
+ * Routes
+ * ---------------------------------------------------
+ */
 
 app.use("/", indexRouter);
 app.use("/users", usersRouter);
 
-app.response.sendStatus = function (statusCode, type, message) {
-  return this.contentType(type).status(statusCode).send(message);
-};
+/**
+ * ---------------------------------------------------
+ * 404 Handler
+ * ---------------------------------------------------
+ */
 
-// catch 404 and forward to error handler
 app.use(function (req, res, next) {
   next(createError(404));
 });
 
-// error handler
-app.use(function (err, req, res, next) {
-  // set locals, only providing error in development
-  res.locals.message = err.message;
-  res.locals.error = req.app.get("env") === "development" ? err : {};
+/**
+ * ---------------------------------------------------
+ * Error Handler
+ * ---------------------------------------------------
+ */
 
-  // render the error page
+app.use(function (err, req, res, next) {
+  res.locals.message = err.message;
+
+  // Hide stack trace in production
+  res.locals.error = app.get("env") === "development" ? err : {};
+
   res.status(err.status || 500);
   res.render("error");
 });
