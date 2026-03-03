@@ -5,11 +5,37 @@ var cookieParser = require("cookie-parser");
 var logger = require("morgan");
 var helmet = require("helmet");
 var rateLimit = require("express-rate-limit");
+var compression = require("compression");
+var cors = require("cors");
+var errorhandler = require("errorhandler");
 
 var indexRouter = require("./routes/index");
 var usersRouter = require("./routes/users");
 
 var app = express();
+
+// assumes NODE_ENV is set by the user
+if (process.env.NODE_ENV === "development") {
+  // only use in development
+  app.use(errorhandler());
+}
+
+var dynamicCorsOptions = function (req, callback) {
+  var corsOptions;
+  if (req.path.startsWith("/users")) {
+    console.log("Dynamic CORS options for /users:", req.path);
+
+    // Access-Control-Allow-Origin: http://localhost:3000, Access-Control-Allow-Credentials: true, Vary: Origin
+    corsOptions = {
+      origin: "http://localhost:3000",
+      credentials: true,
+    };
+  } else {
+    // Access-Control-Allow-Origin: *
+    corsOptions = { origin: "*" };
+  }
+  callback(null, corsOptions);
+};
 
 /**
  * ---------------------------------------------------
@@ -62,6 +88,15 @@ app.use((req, res, next) => {
   req.requestTime = Date.now();
   next();
 });
+
+app.use(cors(dynamicCorsOptions));
+
+app.use(
+  compression({
+    threshold: "1kb",
+    level: 6,
+  }),
+);
 
 /**
  * ---------------------------------------------------
