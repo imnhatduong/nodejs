@@ -1,0 +1,16 @@
+services:
+  app:
+    build: .
+    ports:
+      - '3000:3000'
+
+  db:
+    image: mysql:8
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: testdb
+    volumes:
+      - db-data:/var/lib/mysql
+
+volumes:
+  db-data:
