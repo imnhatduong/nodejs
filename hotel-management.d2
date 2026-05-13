@@ -1,0 +1,98 @@
+## Hotel Management System — D2 SQL Tables Diagram
+## https://d2lang.com/tour/sql-tables
+
+direction: right
+
+GUESTS: {
+  shape: sql_table
+  guest_id: int {constraint: primary_key}
+  full_name: varchar(100)
+  nationality: varchar(50)
+  email: varchar(100)
+}
+
+ROOMS: {
+  shape: sql_table
+  room_number: varchar(10) {constraint: primary_key}
+  room_type: enum(Single, Double, Suite)
+  price_per_night: decimal(10,2)
+  availability_status: enum(Available, Occupied, Maintenance)
+}
+
+STAFF: {
+  shape: sql_table
+  staff_id: int {constraint: primary_key}
+  full_name: varchar(100)
+  role: enum(Receptionist, Housekeeper, Concierge)
+}
+
+BOOKINGS: {
+  shape: sql_table
+  booking_id: int {constraint: primary_key}
+  guest_id: int {constraint: foreign_key}
+  room_number: varchar(10) {constraint: foreign_key}
+  check_in_date: timestamp
+  check_out_date: timestamp
+  booking_status: enum(Pending, Confirmed, Checked-out, Cancelled)
+}
+
+HOUSEKEEPING_REQUESTS: {
+  shape: sql_table
+  request_id: int {constraint: primary_key}
+  booking_id: int {constraint: foreign_key}
+  staff_id: int {constraint: foreign_key}
+  service_type: enum(Cleaning, Towel Change, Maintenance)
+  requested_datetime: timestamp
+  completion_status: enum(Pending, In Progress, Completed)
+}
+
+CONCIERGE_SERVICE_LOGS: {
+  shape: sql_table
+  log_id: int {constraint: primary_key}
+  booking_id: int {constraint: foreign_key}
+  service_description: varchar(255)
+  requested_datetime: timestamp
+  status: enum(Pending, Completed, Cancelled)
+}
+
+## Relationships
+GUESTS.guest_id <-> BOOKINGS.guest_id {
+  source-arrowhead: 1  {
+    shape: cf-one-required
+  }
+  target-arrowhead: * {
+    shape: cf-many
+  }
+}
+ROOMS.room_number <-> BOOKINGS.room_number {
+  source-arrowhead: 1  {
+    shape: cf-one-required
+  }
+  target-arrowhead: * {
+    shape: cf-many
+  }
+}
+BOOKINGS.booking_id <-> HOUSEKEEPING_REQUESTS.booking_id {
+  source-arrowhead: 1  {
+    shape: cf-one-required
+  }
+  target-arrowhead: * {
+    shape: cf-many
+  }
+}
+STAFF.staff_id <-> HOUSEKEEPING_REQUESTS.staff_id {
+  source-arrowhead: 1  {
+    shape: cf-one-required
+  }
+  target-arrowhead: * {
+    shape: cf-many
+  }
+}
+BOOKINGS.booking_id -> CONCIERGE_SERVICE_LOGS.booking_id: "Suite only" {
+  source-arrowhead: 1  {
+    shape: cf-one-required
+  }
+  target-arrowhead: * {
+    shape: cf-many
+  }
+}
