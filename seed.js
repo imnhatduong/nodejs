@@ -20,12 +20,17 @@ const pool = new Pool({
 // Constants
 const ROOM_TYPES = ["Single", "Double", "Suite"];
 const ROOM_TYPE_WEIGHTS = [0.45, 0.35, 0.2];
-const AVAILABILITY = ["Available", "Occupied", "Maintenance"];
-const AVAIL_WEIGHTS = [0.7, 0.25, 0.05];
+
+// Occupied should be derived from Confirmed bookings.
+const AVAILABILITY = ["Available", "Maintenance"];
+const AVAIL_WEIGHTS = [0.95, 0.05];
+
 const BOOKING_STATUSES = ["Pending", "Confirmed", "Checked-out", "Cancelled"];
 const BOOKING_WEIGHTS = [0.1, 0.3, 0.5, 0.1];
+
 const HK_SERVICE_TYPES = ["Cleaning", "Towel Change", "Maintenance"];
 const HK_STATUSES = ["Pending", "In Progress", "Completed"];
+
 const CONCIERGE_SERVICES = [
   "Airport pickup",
   "Restaurant reservation",
@@ -36,6 +41,7 @@ const CONCIERGE_SERVICES = [
   "Business center access",
   "Laundry express service",
 ];
+
 const NATIONALITIES = [
   "Vietnamese",
   "American",
@@ -48,6 +54,7 @@ const NATIONALITIES = [
   "Korean",
   "Singaporean",
 ];
+
 const PRICE_MAP = {
   Single: [50, 120],
   Double: [100, 200],
@@ -93,30 +100,32 @@ function toDateStr(d) {
   return d.toISOString().slice(0, 10);
 }
 
-/**
- * Batch INSERT using unnest — single round-trip regardless of row count.
- * columns : string[]          e.g. ["full_name","email"]
- * rows    : any[][]           array of value arrays
- * types   : string[]          PostgreSQL type casts e.g. ["text","text"]
- */
+function isActiveBooking(status) {
+  return status === "Pending" || status === "Confirmed";
+}
+
+function overlaps(startA, endA, startB, endB) {
+  // Same logic as PostgreSQL daterange(..., '[)') overlap
+  return startA < endB && startB < endA;
+}
+
 async function batchInsert(client, table, columns, rows, types) {
   if (rows.length === 0) return;
 
-  // Build: INSERT INTO t (c1,c2) SELECT * FROM unnest($1::type[],$2::type[])
   const colList = columns.join(", ");
   const unnestArgs = columns
     .map((_, i) => `$${i + 1}::${types[i]}[]`)
     .join(", ");
-  const sql = `INSERT INTO ${table} (${colList}) SELECT * FROM unnest(${unnestArgs})`;
 
-  // Transpose rows → one array per column
+  const sql = `
+    INSERT INTO ${table} (${colList})
+    SELECT * FROM unnest(${unnestArgs})
+  `;
+
   const colArrays = columns.map((_, ci) => rows.map((r) => r[ci]));
   await client.query(sql, colArrays);
 }
 
-/**
- * Batch INSERT with RETURNING — returns inserted rows.
- */
 async function batchInsertReturning(
   client,
   table,
@@ -131,6 +140,7 @@ async function batchInsertReturning(
   const unnestArgs = columns
     .map((_, i) => `$${i + 1}::${types[i]}[]`)
     .join(", ");
+
   const sql = `
     INSERT INTO ${table} (${colList})
     SELECT * FROM unnest(${unnestArgs})
@@ -139,6 +149,7 @@ async function batchInsertReturning(
 
   const colArrays = columns.map((_, ci) => rows.map((r) => r[ci]));
   const result = await client.query(sql, colArrays);
+
   return result.rows;
 }
 
@@ -149,27 +160,38 @@ async function seedSoftDeletes(client) {
   const g = await client.query(`
     UPDATE guests SET deleted_at = NOW()
     WHERE guest_id IN (
-      SELECT g.guest_id FROM guests g
-      WHERE  g.deleted_at IS NULL
-        AND  NOT EXISTS (
-          SELECT 1 FROM bookings b
-          WHERE  b.guest_id = g.guest_id
-            AND  b.booking_status IN ('Pending','Confirmed')
+      SELECT g.guest_id
+      FROM guests g
+      WHERE g.deleted_at IS NULL
+        AND NOT EXISTS (
+          SELECT 1
+          FROM bookings b
+          WHERE b.guest_id = g.guest_id
+            AND b.booking_status IN ('Pending', 'Confirmed')
         )
       LIMIT 5
     )
   `);
+
   console.log(`  → ${g.rowCount} guests soft-deleted`);
 
   const r = await client.query(`
     UPDATE rooms SET deleted_at = NOW()
     WHERE room_number IN (
-      SELECT room_number FROM rooms
-      WHERE  deleted_at IS NULL
-        AND  availability_status != 'Occupied'
+      SELECT r.room_number
+      FROM rooms r
+      WHERE r.deleted_at IS NULL
+        AND r.availability_status != 'Occupied'
+        AND NOT EXISTS (
+          SELECT 1
+          FROM bookings b
+          WHERE b.room_number = r.room_number
+            AND b.booking_status IN ('Pending', 'Confirmed')
+        )
       LIMIT 3
     )
   `);
+
   console.log(`  → ${r.rowCount} rooms soft-deleted`);
 }
 
@@ -183,12 +205,15 @@ async function seed() {
 
     // 1. GUESTS
     console.log(`Seeding ${TARGET_GUESTS} guests…`);
+
     const emailsSeen = new Set();
     const guestRows = [];
 
     while (guestRows.length < TARGET_GUESTS) {
       const email = faker.internet.email().toLowerCase();
+
       if (emailsSeen.has(email)) continue;
+
       emailsSeen.add(email);
       guestRows.push([faker.person.fullName(), pick(NATIONALITIES), email]);
     }
@@ -201,22 +226,27 @@ async function seed() {
       ["text", "text", "text"],
       "guest_id",
     );
+
     const guestIds = insertedGuests.map((r) => r.guest_id);
     console.log(`  → ${guestIds.length} guests inserted`);
 
     // 2. ROOMS
     console.log(`Seeding ${TARGET_ROOMS} rooms…`);
+
     const roomRows = [];
 
     for (let floor = 1; floor <= 6; floor++) {
       for (let unit = 1; unit <= 10; unit++) {
-        const rtype = weightedRandom(ROOM_TYPES, ROOM_TYPE_WEIGHTS);
-        const [lo, hi] = PRICE_MAP[rtype];
+        const roomType = weightedRandom(ROOM_TYPES, ROOM_TYPE_WEIGHTS);
+        const [lo, hi] = PRICE_MAP[roomType];
+
         const price = Math.round((Math.random() * (hi - lo) + lo) * 100) / 100;
+
         const availability = weightedRandom(AVAILABILITY, AVAIL_WEIGHTS);
+
         roomRows.push([
           `${floor}${String(unit).padStart(2, "0")}`,
-          rtype,
+          roomType,
           price,
           availability,
         ]);
@@ -232,33 +262,40 @@ async function seed() {
     );
 
     const allRooms = (
-      await client.query(
-        "SELECT room_number, room_type, availability_status FROM rooms",
-      )
+      await client.query(`
+        SELECT room_number, room_type, availability_status
+        FROM rooms
+      `)
     ).rows;
+
     const roomIds = allRooms.map((r) => r.room_number);
-    const availableRoomIds = allRooms
-      .filter((r) => r.availability_status === "Available")
+
+    const bookableRoomIds = allRooms
+      .filter((r) => r.availability_status !== "Maintenance")
       .map((r) => r.room_number);
+
     const suiteRooms = new Set(
       allRooms.filter((r) => r.room_type === "Suite").map((r) => r.room_number),
     );
+
     console.log(
-      `  → ${roomIds.length} rooms inserted (${suiteRooms.size} suites, ${availableRoomIds.length} available)`,
+      `  → ${roomIds.length} rooms inserted (${suiteRooms.size} suites, ${bookableRoomIds.length} bookable)`,
     );
 
     // 3. STAFF
     console.log(`Seeding ${TARGET_STAFF} staff…`);
+
     const rolePool = [
       ...Array(8).fill("Receptionist"),
       ...Array(25).fill("Housekeeper"),
       ...Array(7).fill("Concierge"),
     ];
-    // shuffle
+
     for (let i = rolePool.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [rolePool[i], rolePool[j]] = [rolePool[j], rolePool[i]];
     }
+
     const staffRows = rolePool
       .slice(0, TARGET_STAFF)
       .map((role) => [faker.person.fullName(), role]);
@@ -271,26 +308,58 @@ async function seed() {
       ["text", "text"],
       "staff_id, role",
     );
+
     const staffIds = insertedStaff.map((r) => r.staff_id);
+
     const hkStaffIds = insertedStaff
       .filter((r) => r.role === "Housekeeper")
       .map((r) => r.staff_id);
+
     console.log(`  → ${staffIds.length} staff inserted`);
 
     // 4. BOOKINGS
     console.log(`Seeding ${TARGET_BOOKINGS} bookings…`);
-    const bookingRows = [];
 
-    for (let i = 0; i < TARGET_BOOKINGS; i++) {
+    const bookingRows = [];
+    const activeRangesByRoom = new Map();
+
+    function canBookRoom(roomNumber, checkIn, checkOut, status) {
+      if (!isActiveBooking(status)) return true;
+
+      const ranges = activeRangesByRoom.get(roomNumber) || [];
+
+      return !ranges.some(([existingIn, existingOut]) =>
+        overlaps(checkIn, checkOut, existingIn, existingOut),
+      );
+    }
+
+    function rememberBookingRange(roomNumber, checkIn, checkOut, status) {
+      if (!isActiveBooking(status)) return;
+
+      if (!activeRangesByRoom.has(roomNumber)) {
+        activeRangesByRoom.set(roomNumber, []);
+      }
+
+      activeRangesByRoom.get(roomNumber).push([checkIn, checkOut]);
+    }
+
+    let attempts = 0;
+    const MAX_ATTEMPTS = TARGET_BOOKINGS * 100;
+
+    while (bookingRows.length < TARGET_BOOKINGS && attempts < MAX_ATTEMPTS) {
+      attempts++;
+
       const checkIn = randDate(730, 600);
       const nights = randInt(1, 14);
       const checkOut = new Date(checkIn.getTime() + nights * 86_400_000);
       const status = weightedRandom(BOOKING_STATUSES, BOOKING_WEIGHTS);
 
-      // BR-R03 guard: Confirmed bookings must use an Available room
-      // (trigger will set room → Occupied; Maintenance rooms cannot be Confirmed)
-      const roomPool = status === "Confirmed" ? availableRoomIds : roomIds;
-      const roomPick = roomPool.length > 0 ? pick(roomPool) : pick(roomIds);
+      const roomPool = isActiveBooking(status) ? bookableRoomIds : roomIds;
+      const roomPick = pick(roomPool);
+
+      if (!canBookRoom(roomPick, checkIn, checkOut, status)) {
+        continue;
+      }
 
       bookingRows.push([
         pick(guestIds),
@@ -299,6 +368,14 @@ async function seed() {
         toDateStr(checkOut),
         status,
       ]);
+
+      rememberBookingRange(roomPick, checkIn, checkOut, status);
+    }
+
+    if (bookingRows.length < TARGET_BOOKINGS) {
+      throw new Error(
+        `Could only generate ${bookingRows.length}/${TARGET_BOOKINGS} non-overlapping bookings`,
+      );
     }
 
     const insertedBookings = await batchInsertReturning(
@@ -315,10 +392,13 @@ async function seed() {
       ["int", "text", "date", "date", "text"],
       "booking_id, room_number",
     );
+
     const bookingIds = insertedBookings.map((r) => r.booking_id);
+
     const suiteBookingIds = insertedBookings
       .filter((r) => suiteRooms.has(r.room_number))
       .map((r) => r.booking_id);
+
     console.log(
       `  → ${bookingIds.length} bookings inserted (${suiteBookingIds.length} suite bookings)`,
     );
@@ -329,12 +409,14 @@ async function seed() {
 
     for (const bid of bookingIds) {
       const n = randInt(0, 4);
+
       for (let i = 0; i < n; i++) {
         const dt = new Date(
           Date.now() -
             randInt(0, 500) * 86_400_000 -
             randInt(0, 23) * 3_600_000,
         );
+
         hkRows.push([
           bid,
           pick(hkPool),
@@ -346,6 +428,7 @@ async function seed() {
     }
 
     console.log(`Seeding ${hkRows.length} housekeeping requests…`);
+
     await batchInsert(
       client,
       "housekeeping_requests",
@@ -359,19 +442,22 @@ async function seed() {
       hkRows,
       ["int", "int", "text", "timestamptz", "text"],
     );
+
     console.log(`  → ${hkRows.length} housekeeping requests inserted`);
 
-    // 6. CONCIERGE_SERVICE_LOGS (Suite only — BR-R01)
+    // 6. CONCIERGE_SERVICE_LOGS
     const conciergeRows = [];
 
     for (const bid of suiteBookingIds) {
       const n = randInt(1, 5);
+
       for (let i = 0; i < n; i++) {
         const dt = new Date(
           Date.now() -
             randInt(0, 400) * 86_400_000 -
             randInt(0, 23) * 3_600_000,
         );
+
         conciergeRows.push([
           bid,
           pick(CONCIERGE_SERVICES),
@@ -382,6 +468,7 @@ async function seed() {
     }
 
     console.log(`Seeding ${conciergeRows.length} concierge service logs…`);
+
     await batchInsert(
       client,
       "concierge_service_logs",
@@ -389,15 +476,15 @@ async function seed() {
       conciergeRows,
       ["int", "text", "timestamptz", "text"],
     );
+
     console.log(`  → ${conciergeRows.length} concierge logs inserted`);
 
     await client.query("COMMIT");
 
-    // Soft delete demo (runs outside main transaction)
     await seedSoftDeletes(client);
 
-    // Summary
-    console.log("\n Seed complete");
+    console.log("\nSeed complete");
+
     const tables = [
       "guests",
       "rooms",
@@ -406,6 +493,7 @@ async function seed() {
       "housekeeping_requests",
       "concierge_service_logs",
     ];
+
     for (const tbl of tables) {
       const { rows } = await client.query(`SELECT COUNT(*) AS n FROM ${tbl}`);
       console.log(`  ${tbl.padEnd(30)} ${String(rows[0].n).padStart(6)} rows`);

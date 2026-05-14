@@ -176,6 +176,24 @@ FROM (
 SELECT COUNT(*) AS br_f02_violations FROM rooms WHERE price_per_night <= 0;
 -- Expected: 0
 
+-- D5. Verify BR-R07: no overlapping active bookings for same room
+SELECT
+    b1.booking_id AS booking_1,
+    b2.booking_id AS booking_2,
+    b1.room_number,
+    b1.check_in_date  AS booking_1_check_in,
+    b1.check_out_date AS booking_1_check_out,
+    b2.check_in_date  AS booking_2_check_in,
+    b2.check_out_date AS booking_2_check_out
+FROM bookings b1
+JOIN bookings b2
+  ON b1.room_number = b2.room_number
+ AND b1.booking_id < b2.booking_id
+ AND daterange(b1.check_in_date, b1.check_out_date, '[)')
+     && daterange(b2.check_in_date, b2.check_out_date, '[)')
+WHERE b1.booking_status IN ('Pending', 'Confirmed')
+  AND b2.booking_status IN ('Pending', 'Confirmed');
+-- Expected: 0 rows — constraint no_overlapping_active_bookings prevents violation
 
 -- ════════════════════════════════════════════════════════════
 -- E. SUMMARY DASHBOARD — run last

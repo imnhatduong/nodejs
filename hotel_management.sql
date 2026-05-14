@@ -23,7 +23,7 @@ DROP TABLE    IF EXISTS bookings;
 DROP TABLE    IF EXISTS staff;
 DROP TABLE    IF EXISTS rooms;
 DROP TABLE    IF EXISTS guests;
-
+CREATE EXTENSION IF NOT EXISTS btree_gist;
 
 -- ============================================================
 -- 1. GUESTS
@@ -96,6 +96,17 @@ CREATE TABLE bookings (
     updated_at      TIMESTAMP,
     -- BR-F01: check-out must be strictly after check-in
     CONSTRAINT chk_dates CHECK (check_out_date > check_in_date)
+);
+
+-- BR-R07: Prevent double-booking for the same room and overlapping date ranges
+ALTER TABLE bookings
+ADD CONSTRAINT no_overlapping_active_bookings
+EXCLUDE USING gist (
+    room_number WITH =,
+    daterange(check_in_date, check_out_date, '[)') WITH &&
+)
+WHERE (
+    booking_status IN ('Pending', 'Confirmed')
 );
 
 CREATE INDEX idx_bookings_guest  ON bookings(guest_id);
@@ -299,3 +310,15 @@ $$ LANGUAGE plpgsql;
 CREATE TRIGGER trg_sync_room_availability
     AFTER INSERT OR UPDATE OF booking_status ON bookings
     FOR EACH ROW EXECUTE FUNCTION trg_fn_sync_room_availability();
+
+
+CREATE EXTENSION IF NOT EXISTS btree_gist;
+ALTER TABLE bookings
+ADD CONSTRAINT no_overlapping_bookings
+EXCLUDE USING gist (
+    room_number WITH =,
+    daterange(check_in_date, check_out_date, '[)') WITH &&
+)
+WHERE (
+    booking_status IN ('Pending', 'Confirmed')
+);
