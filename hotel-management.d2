@@ -3,57 +3,86 @@
 
 direction: right
 
-GUESTS: {
+guests: {
   shape: sql_table
-  guest_id: int {constraint: primary_key}
-  full_name: varchar(100)
+  guest_id:    int          {constraint: primary_key}
+  full_name:   varchar(100)
   nationality: varchar(50)
-  email: varchar(100)
+  email:       varchar(100) {constraint: unique}
+  created_at:  timestamp
+  updated_at:  timestamp
+  deleted_at:  timestamp
 }
 
-ROOMS: {
+rooms: {
   shape: sql_table
-  room_number: varchar(10) {constraint: primary_key}
-  room_type: enum(Single, Double, Suite)
-  price_per_night: decimal(10,2)
+  room_number:         varchar(10)   {constraint: primary_key}
+  room_type:           enum(Single, Double, Suite)
+  price_per_night:     decimal(10,2)
   availability_status: enum(Available, Occupied, Maintenance)
+  created_at:          timestamp
+  updated_at:          timestamp
+  deleted_at:          timestamp
 }
 
-STAFF: {
+staff: {
   shape: sql_table
-  staff_id: int {constraint: primary_key}
-  full_name: varchar(100)
-  role: enum(Receptionist, Housekeeper, Concierge)
+  staff_id:   int          {constraint: primary_key}
+  full_name:  varchar(100)
+  role:       enum(Receptionist, Housekeeper, Concierge)
+  created_at: timestamp
+  updated_at: timestamp
+  deleted_at: timestamp
 }
 
-BOOKINGS: {
+bookings: {
   shape: sql_table
-  booking_id: int {constraint: primary_key}
-  guest_id: int {constraint: foreign_key}
-  room_number: varchar(10) {constraint: foreign_key}
-  check_in_date: timestamp
-  check_out_date: timestamp
+  booking_id:     int         {constraint: primary_key}
+  guest_id:       int         {constraint: foreign_key}
+  room_number:    varchar(10) {constraint: foreign_key}
+  check_in_date:  date
+  check_out_date: date
   booking_status: enum(Pending, Confirmed, Checked-out, Cancelled)
+  created_at:     timestamp
+  updated_at:     timestamp
 }
 
-HOUSEKEEPING_REQUESTS: {
+housekeeping_requests: {
   shape: sql_table
-  request_id: int {constraint: primary_key}
-  booking_id: int {constraint: foreign_key}
-  staff_id: int {constraint: foreign_key}
-  service_type: enum(Cleaning, Towel Change, Maintenance)
+  request_id:         int        {constraint: primary_key}
+  booking_id:         int        {constraint: foreign_key}
+  staff_id:           int        {constraint: foreign_key}
+  service_type:       enum(Cleaning, Towel Change, Maintenance)
   requested_datetime: timestamp
-  completion_status: enum(Pending, In Progress, Completed)
+  completion_status:  enum(Pending, In Progress, Completed)
+  created_at:         timestamp
+  updated_at:         timestamp
 }
 
-CONCIERGE_SERVICE_LOGS: {
+concierge_service_logs: {
   shape: sql_table
-  log_id: int {constraint: primary_key}
-  booking_id: int {constraint: foreign_key}
+  log_id:              int          {constraint: primary_key}
+  booking_id:          int          {constraint: foreign_key}
   service_description: varchar(255)
-  requested_datetime: timestamp
-  status: enum(Pending, Completed, Cancelled)
+  requested_datetime:  timestamp
+  status:              enum(Pending, Completed, Cancelled)
+  created_at:          timestamp
+  updated_at:          timestamp
 }
+
+room_status_audit: {
+  shape: sql_table
+  audit_id:           int         {constraint: primary_key}
+  booking_id:         int
+  room_number:        varchar(10)
+  old_booking_status: varchar(15)
+  new_booking_status: varchar(15)
+  old_room_status:    varchar(15)
+  new_room_status:    varchar(15)
+  changed_at:         timestamp
+  changed_by:         text
+}
+
 
 ## Relationships
 GUESTS.guest_id <-> BOOKINGS.guest_id {
@@ -96,3 +125,5 @@ BOOKINGS.booking_id -> CONCIERGE_SERVICE_LOGS.booking_id: "Suite only" {
     shape: cf-many
   }
 }
+bookings.booking_id -> room_status_audit.booking_id: "audit"
+rooms.room_number -> room_status_audit.room_number: "audit"
