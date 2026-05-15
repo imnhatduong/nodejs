@@ -61,3 +61,16 @@ JOIN guests  g ON b.guest_id = g.guest_id
 JOIN rooms   r ON b.room_number = r.room_number
 JOIN staff   s ON hr.staff_id = s.staff_id
 ORDER BY hr.requested_datetime DESC;
+
+-- Q5: Staff workload — number of assigned housekeeping requests
+SELECT
+    s.staff_id,
+    s.full_name,
+    s.role,
+    COUNT(hr.request_id)                                           AS total_requests,
+    COUNT(hr.request_id) FILTER (WHERE hr.completion_status = 'Completed')  AS completed,
+    COUNT(hr.request_id) FILTER (WHERE hr.completion_status = 'Pending')    AS pending
+FROM staff s
+LEFT JOIN housekeeping_requests hr ON s.staff_id = hr.staff_id
+GROUP BY s.staff_id, s.full_name, s.role
+ORDER BY total_requests DESC;
