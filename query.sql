@@ -98,3 +98,19 @@ LEFT JOIN bookings b ON r.room_number = b.room_number
 GROUP BY r.room_number, r.room_type, r.price_per_night
 ORDER BY times_booked DESC
 LIMIT 10;
+
+-- Q8: Guests who booked a Suite and their concierge requests
+SELECT
+    g.full_name         AS guest_name,
+    b.booking_id,
+    b.check_in_date,
+    b.check_out_date,
+    r.room_number,
+    cl.service_description,
+    cl.requested_datetime,
+    cl.status           AS concierge_status
+FROM concierge_service_logs cl
+JOIN bookings b ON cl.booking_id = b.booking_id
+JOIN guests  g ON b.guest_id = g.guest_id
+JOIN rooms   r ON b.room_number = r.room_number
+ORDER BY g.full_name, cl.requested_datetime;
