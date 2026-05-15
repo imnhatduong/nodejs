@@ -15,3 +15,13 @@ FROM guests g
 LEFT JOIN bookings b ON g.guest_id = b.guest_id
 GROUP BY g.guest_id, g.full_name, g.nationality, g.email
 ORDER BY total_bookings DESC;
+
+-- Current room availability
+SELECT
+    room_number,
+    room_type,
+    price_per_night,
+    availability_status
+FROM rooms
+WHERE availability_status = 'Available'
+ORDER BY room_type, price_per_night;
