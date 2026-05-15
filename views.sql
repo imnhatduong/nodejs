@@ -39,3 +39,19 @@ FROM rooms
 WHERE availability_status = 'Available'
   AND deleted_at IS NULL      -- BR-F06
 ORDER BY room_type, price_per_night;
+
+-- ── VIEW 2.1: vw_active_room_bookings ──────────────────────
+-- Active booking ranges used to check room availability by date
+CREATE OR REPLACE VIEW vw_active_room_bookings AS
+SELECT
+    b.booking_id,
+    b.room_number,
+    r.room_type,
+    r.price_per_night,
+    b.check_in_date,
+    b.check_out_date,
+    b.booking_status
+FROM bookings b
+JOIN rooms r ON b.room_number = r.room_number
+WHERE b.booking_status IN ('Pending', 'Confirmed')
+  AND r.deleted_at IS NULL;
