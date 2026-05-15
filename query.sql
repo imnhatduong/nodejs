@@ -137,3 +137,19 @@ SELECT
 FROM bookings
 GROUP BY DATE_TRUNC('month', check_in_date)
 ORDER BY month;
+
+-- Q11: Pending housekeeping requests right now
+SELECT
+    hr.request_id,
+    r.room_number,
+    g.full_name     AS guest_name,
+    hr.service_type,
+    hr.requested_datetime,
+    s.full_name     AS assigned_staff
+FROM housekeeping_requests hr
+JOIN bookings b ON hr.booking_id = b.booking_id
+JOIN rooms   r ON b.room_number = r.room_number
+JOIN guests  g ON b.guest_id = g.guest_id
+JOIN staff   s ON hr.staff_id = s.staff_id
+WHERE hr.completion_status = 'Pending'
+ORDER BY hr.requested_datetime ASC;
