@@ -125,3 +125,15 @@ JOIN bookings b ON cl.booking_id = b.booking_id
 JOIN rooms   r ON b.room_number = r.room_number
 WHERE r.room_type != 'Suite';
 -- Expected: 0 rows (trigger prevents it)
+
+-- Q10: Monthly booking trend
+SELECT
+    DATE_TRUNC('month', check_in_date)  AS month,
+    COUNT(*)                             AS bookings,
+    COUNT(*) FILTER (WHERE booking_status = 'Cancelled') AS cancellations,
+    ROUND(
+        100.0 * COUNT(*) FILTER (WHERE booking_status = 'Cancelled') / COUNT(*), 1
+    ) AS cancel_rate_pct
+FROM bookings
+GROUP BY DATE_TRUNC('month', check_in_date)
+ORDER BY month;
