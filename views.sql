@@ -75,3 +75,18 @@ WHERE hr.completion_status IN ('Pending', 'In Progress')
   AND r.deleted_at IS NULL    -- BR-F06
   AND s.deleted_at IS NULL    -- BR-F06
 ORDER BY hr.requested_datetime ASC;
+
+
+-- ── VIEW 4: vw_revenue_by_room_type (Aggregate View) ────────────────────────
+CREATE OR REPLACE VIEW vw_revenue_by_room_type AS
+SELECT
+    r.room_type,
+    COUNT(b.booking_id)                                     AS total_bookings,
+    ROUND(AVG(b.check_out_date - b.check_in_date), 1)      AS avg_nights,
+    ROUND(SUM((b.check_out_date - b.check_in_date)
+              * r.price_per_night), 2)                      AS total_revenue
+FROM bookings b
+JOIN rooms r ON b.room_number = r.room_number
+WHERE b.booking_status = 'Checked-out'
+GROUP BY r.room_type;
+-- Note: includes soft-deleted rooms intentionally — historical revenue must be preserved
