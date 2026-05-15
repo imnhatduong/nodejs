@@ -106,3 +106,23 @@ LEFT JOIN housekeeping_requests hr ON s.staff_id = hr.staff_id
 WHERE s.deleted_at IS NULL          -- BR-F06: active staff only
 GROUP BY s.staff_id, s.full_name, s.role
 ORDER BY total_assigned DESC;
+
+-- ── VIEW 6: vw_concierge_activity (Data View — Multi-table, Bonus) ───────────
+CREATE OR REPLACE VIEW vw_concierge_activity AS
+SELECT
+    cl.log_id,
+    g.full_name                                              AS guest_name,
+    r.room_number,
+    b.check_in_date,
+    b.check_out_date,
+    cl.service_description,
+    cl.requested_datetime,
+    cl.status
+FROM concierge_service_logs cl
+JOIN bookings b ON cl.booking_id  = b.booking_id
+JOIN guests   g ON b.guest_id     = g.guest_id
+JOIN rooms    r ON b.room_number  = r.room_number
+WHERE cl.status  != 'Cancelled'
+  AND g.deleted_at IS NULL         -- BR-F06
+  AND r.deleted_at IS NULL         -- BR-F06
+ORDER BY cl.requested_datetime DESC;
