@@ -153,3 +153,19 @@ JOIN guests  g ON b.guest_id = g.guest_id
 JOIN staff   s ON hr.staff_id = s.staff_id
 WHERE hr.completion_status = 'Pending'
 ORDER BY hr.requested_datetime ASC;
+
+-- Q12: Audit log — room status change history (BR-R03)
+SELECT
+    a.audit_id,
+    a.booking_id,
+    a.room_number,
+    r.room_type,
+    COALESCE(a.old_booking_status, 'NEW')   AS booking_from,
+    a.new_booking_status                     AS booking_to,
+    a.old_room_status                        AS room_from,
+    a.new_room_status                        AS room_to,
+    a.changed_at,
+    a.changed_by
+FROM room_status_audit a
+JOIN rooms r ON a.room_number = r.room_number
+ORDER BY a.changed_at DESC;
