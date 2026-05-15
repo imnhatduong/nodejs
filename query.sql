@@ -86,3 +86,15 @@ JOIN rooms r ON b.room_number = r.room_number
 WHERE b.booking_status = 'Checked-out'
 GROUP BY r.room_type
 ORDER BY total_revenue DESC;
+
+-- Q7: Rooms that were booked the most
+SELECT
+    r.room_number,
+    r.room_type,
+    r.price_per_night,
+    COUNT(b.booking_id) AS times_booked
+FROM rooms r
+LEFT JOIN bookings b ON r.room_number = b.room_number
+GROUP BY r.room_number, r.room_type, r.price_per_night
+ORDER BY times_booked DESC
+LIMIT 10;
