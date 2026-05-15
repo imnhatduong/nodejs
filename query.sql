@@ -16,7 +16,7 @@ LEFT JOIN bookings b ON g.guest_id = b.guest_id
 GROUP BY g.guest_id, g.full_name, g.nationality, g.email
 ORDER BY total_bookings DESC;
 
--- Current room availability
+-- Q2: Current room availability
 SELECT
     room_number,
     room_type,
@@ -25,3 +25,21 @@ SELECT
 FROM rooms
 WHERE availability_status = 'Available'
 ORDER BY room_type, price_per_night;
+
+-- Q3: All active bookings (Confirmed + Pending) with guest & room info
+SELECT
+    b.booking_id,
+    g.full_name         AS guest_name,
+    r.room_number,
+    r.room_type,
+    b.check_in_date,
+    b.check_out_date,
+    (b.check_out_date - b.check_in_date) AS nights,
+    r.price_per_night,
+    ROUND((b.check_out_date - b.check_in_date) * r.price_per_night, 2) AS total_cost,
+    b.booking_status
+FROM bookings b
+JOIN guests g ON b.guest_id = g.guest_id
+JOIN rooms  r ON b.room_number = r.room_number
+WHERE b.booking_status IN ('Pending', 'Confirmed')
+ORDER BY b.check_in_date;
