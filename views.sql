@@ -90,3 +90,19 @@ JOIN rooms r ON b.room_number = r.room_number
 WHERE b.booking_status = 'Checked-out'
 GROUP BY r.room_type;
 -- Note: includes soft-deleted rooms intentionally — historical revenue must be preserved
+
+-- ── VIEW 5: vw_staff_workload (Aggregate View) ───────────────────────────────
+CREATE OR REPLACE VIEW vw_staff_workload AS
+SELECT
+    s.staff_id,
+    s.full_name,
+    s.role,
+    COUNT(hr.request_id)                                                    AS total_assigned,
+    COUNT(hr.request_id) FILTER (WHERE hr.completion_status = 'Completed') AS completed,
+    COUNT(hr.request_id) FILTER (WHERE hr.completion_status = 'Pending')   AS pending,
+    COUNT(hr.request_id) FILTER (WHERE hr.completion_status = 'In Progress') AS in_progress
+FROM staff s
+LEFT JOIN housekeeping_requests hr ON s.staff_id = hr.staff_id
+WHERE s.deleted_at IS NULL          -- BR-F06: active staff only
+GROUP BY s.staff_id, s.full_name, s.role
+ORDER BY total_assigned DESC;
