@@ -43,3 +43,21 @@ JOIN guests g ON b.guest_id = g.guest_id
 JOIN rooms  r ON b.room_number = r.room_number
 WHERE b.booking_status IN ('Pending', 'Confirmed')
 ORDER BY b.check_in_date;
+
+-- Q4: Housekeeping requests per booking — with assigned staff
+SELECT
+    hr.request_id,
+    b.booking_id,
+    g.full_name         AS guest_name,
+    r.room_number,
+    hr.service_type,
+    hr.requested_datetime,
+    hr.completion_status,
+    s.full_name         AS assigned_staff,
+    s.role
+FROM housekeeping_requests hr
+JOIN bookings b ON hr.booking_id = b.booking_id
+JOIN guests  g ON b.guest_id = g.guest_id
+JOIN rooms   r ON b.room_number = r.room_number
+JOIN staff   s ON hr.staff_id = s.staff_id
+ORDER BY hr.requested_datetime DESC;
