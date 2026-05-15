@@ -55,3 +55,23 @@ FROM bookings b
 JOIN rooms r ON b.room_number = r.room_number
 WHERE b.booking_status IN ('Pending', 'Confirmed')
   AND r.deleted_at IS NULL;
+
+
+-- ── VIEW 3: vw_housekeeping_dashboard (Data View — Multi-table) ─────────────
+CREATE OR REPLACE VIEW vw_housekeeping_dashboard AS
+SELECT
+    hr.request_id,
+    r.room_number,
+    hr.service_type,
+    hr.requested_datetime,
+    hr.completion_status,
+    s.full_name                                              AS assigned_staff,
+    s.role                                                   AS staff_role
+FROM housekeeping_requests hr
+JOIN bookings b ON hr.booking_id  = b.booking_id
+JOIN rooms    r ON b.room_number  = r.room_number
+JOIN staff    s ON hr.staff_id    = s.staff_id
+WHERE hr.completion_status IN ('Pending', 'In Progress')
+  AND r.deleted_at IS NULL    -- BR-F06
+  AND s.deleted_at IS NULL    -- BR-F06
+ORDER BY hr.requested_datetime ASC;
