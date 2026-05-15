@@ -27,4 +27,15 @@ JOIN guests g ON b.guest_id    = g.guest_id
 JOIN rooms  r ON b.room_number = r.room_number
 WHERE b.booking_status IN ('Pending', 'Confirmed')
   AND g.deleted_at IS NULL    -- BR-F06: exclude soft-deleted guests
-  AND r.deleted_at IS NULL;   -- BR-F06: exclude soft-deleted rooms
+  AND r.deleted_at IS NULL;   -- BR-F06: exclude soft-deleted roomssummary
+
+-- ── VIEW 2: vw_room_availability (Data View — Single-table) ─────────────────
+CREATE OR REPLACE VIEW vw_room_availability AS
+SELECT
+    room_number,
+    room_type,
+    price_per_night
+FROM rooms
+WHERE availability_status = 'Available'
+  AND deleted_at IS NULL      -- BR-F06
+ORDER BY room_type, price_per_night;
