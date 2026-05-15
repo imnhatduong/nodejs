@@ -169,3 +169,41 @@ SELECT
 FROM room_status_audit a
 JOIN rooms r ON a.room_number = r.room_number
 ORDER BY a.changed_at DESC;
+
+
+-- Q13: Available rooms for a specific date range
+SELECT
+    r.room_number,
+    r.room_type,
+    r.price_per_night
+FROM rooms r
+WHERE r.deleted_at IS NULL
+  AND r.availability_status != 'Maintenance'
+  AND NOT EXISTS (
+      SELECT 1
+      FROM bookings b
+      WHERE b.room_number = r.room_number
+        AND b.booking_status IN ('Pending', 'Confirmed')
+        AND daterange(b.check_in_date, b.check_out_date, '[)')
+            && daterange(DATE '2026-05-10', DATE '2026-05-15', '[)')
+  )
+ORDER BY r.room_type, r.price_per_night;
+
+-- OR
+
+-- Available rooms for a specific date range with views
+SELECT
+    r.room_number,
+    r.room_type,
+    r.price_per_night
+FROM rooms r
+WHERE r.deleted_at IS NULL
+  AND r.availability_status != 'Maintenance'
+  AND NOT EXISTS (
+      SELECT 1
+      FROM vw_active_room_bookings arb
+      WHERE arb.room_number = r.room_number
+        AND daterange(arb.check_in_date, arb.check_out_date, '[)')
+            && daterange(DATE '2026-05-10', DATE '2026-05-15', '[)')
+  )
+ORDER BY r.room_type, r.price_per_night;
