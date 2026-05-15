@@ -114,3 +114,14 @@ JOIN bookings b ON cl.booking_id = b.booking_id
 JOIN guests  g ON b.guest_id = g.guest_id
 JOIN rooms   r ON b.room_number = r.room_number
 ORDER BY g.full_name, cl.requested_datetime;
+
+-- Q9: Verify constraint — confirm no non-Suite booking has concierge logs
+SELECT
+    cl.log_id,
+    b.booking_id,
+    r.room_type
+FROM concierge_service_logs cl
+JOIN bookings b ON cl.booking_id = b.booking_id
+JOIN rooms   r ON b.room_number = r.room_number
+WHERE r.room_type != 'Suite';
+-- Expected: 0 rows (trigger prevents it)
