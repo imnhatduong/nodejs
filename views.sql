@@ -1,10 +1,8 @@
--- ============================================================
 -- Hotel Management System — Views
 -- All views filter deleted_at IS NULL (BR-F06)
--- ============================================================
 
 
--- ── VIEW 1: vw_booking_summary (Data View — Multi-table) ────────────────────
+-- VIEW 1: vw_booking_summary (Data View — Multi-table)
 CREATE OR REPLACE VIEW vw_booking_summary AS
 SELECT
     b.booking_id,
@@ -29,7 +27,7 @@ WHERE b.booking_status IN ('Pending', 'Confirmed')
   AND g.deleted_at IS NULL    -- BR-F06: exclude soft-deleted guests
   AND r.deleted_at IS NULL;   -- BR-F06: exclude soft-deleted roomssummary
 
--- ── VIEW 2: vw_room_availability (Data View — Single-table) ─────────────────
+-- VIEW 2: vw_room_availability (Data View — Single-table)
 CREATE OR REPLACE VIEW vw_room_availability AS
 SELECT
     room_number,
@@ -40,7 +38,7 @@ WHERE availability_status = 'Available'
   AND deleted_at IS NULL      -- BR-F06
 ORDER BY room_type, price_per_night;
 
--- ── VIEW 2.1: vw_active_room_bookings ──────────────────────
+-- VIEW 2.1: vw_active_room_bookings
 -- Active booking ranges used to check room availability by date
 CREATE OR REPLACE VIEW vw_active_room_bookings AS
 SELECT
@@ -57,7 +55,7 @@ WHERE b.booking_status IN ('Pending', 'Confirmed')
   AND r.deleted_at IS NULL;
 
 
--- ── VIEW 3: vw_housekeeping_dashboard (Data View — Multi-table) ─────────────
+-- VIEW 3: vw_housekeeping_dashboard (Data View — Multi-table)
 CREATE OR REPLACE VIEW vw_housekeeping_dashboard AS
 SELECT
     hr.request_id,
@@ -77,7 +75,7 @@ WHERE hr.completion_status IN ('Pending', 'In Progress')
 ORDER BY hr.requested_datetime ASC;
 
 
--- ── VIEW 4: vw_revenue_by_room_type (Aggregate View) ────────────────────────
+-- VIEW 4: vw_revenue_by_room_type (Aggregate View)
 CREATE OR REPLACE VIEW vw_revenue_by_room_type AS
 SELECT
     r.room_type,
@@ -91,7 +89,7 @@ WHERE b.booking_status = 'Checked-out'
 GROUP BY r.room_type;
 -- Note: includes soft-deleted rooms intentionally — historical revenue must be preserved
 
--- ── VIEW 5: vw_staff_workload (Aggregate View) ───────────────────────────────
+-- VIEW 5: vw_staff_workload (Aggregate View)
 CREATE OR REPLACE VIEW vw_staff_workload AS
 SELECT
     s.staff_id,
@@ -107,7 +105,7 @@ WHERE s.deleted_at IS NULL          -- BR-F06: active staff only
 GROUP BY s.staff_id, s.full_name, s.role
 ORDER BY total_assigned DESC;
 
--- ── VIEW 6: vw_concierge_activity (Data View — Multi-table, Bonus) ───────────
+-- VIEW 6: vw_concierge_activity (Data View — Multi-table, Bonus)
 CREATE OR REPLACE VIEW vw_concierge_activity AS
 SELECT
     cl.log_id,

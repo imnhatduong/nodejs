@@ -1,9 +1,6 @@
--- ============================================================
 -- Hotel Management System — DDL Schema
--- Compatible with: PostgreSQL 14+
--- ============================================================
 
--- ── DROP (reverse dependency order) ─────────────────────────────────────────
+-- DROP (reverse dependency order)
 DROP TRIGGER  IF EXISTS trg_sync_room_availability       ON bookings;
 DROP TRIGGER  IF EXISTS trg_concierge_suite_only         ON concierge_service_logs;
 DROP TRIGGER  IF EXISTS trg_set_updated_at_guests        ON guests;
@@ -25,9 +22,7 @@ DROP TABLE    IF EXISTS rooms;
 DROP TABLE    IF EXISTS guests;
 CREATE EXTENSION IF NOT EXISTS btree_gist;
 
--- ============================================================
 -- 1. GUESTS
--- ============================================================
 CREATE TABLE guests (
     guest_id      SERIAL        PRIMARY KEY,
     full_name     VARCHAR(100)  NOT NULL,
@@ -41,9 +36,7 @@ CREATE TABLE guests (
 );
 
 
--- ============================================================
 -- 2. ROOMS
--- ============================================================
 CREATE TABLE rooms (
     room_number         VARCHAR(10)    PRIMARY KEY,
     room_type           VARCHAR(10)    NOT NULL
@@ -61,9 +54,7 @@ CREATE TABLE rooms (
 );
 
 
--- ============================================================
 -- 3. STAFF
--- ============================================================
 CREATE TABLE staff (
     staff_id    SERIAL        PRIMARY KEY,
     full_name   VARCHAR(100)  NOT NULL,
@@ -77,9 +68,7 @@ CREATE TABLE staff (
 );
 
 
--- ============================================================
 -- 4. BOOKINGS
--- ============================================================
 CREATE TABLE bookings (
     booking_id      SERIAL        PRIMARY KEY,
     guest_id        INT           NOT NULL
@@ -114,9 +103,7 @@ CREATE INDEX idx_bookings_room   ON bookings(room_number);
 CREATE INDEX idx_bookings_status ON bookings(booking_status);
 
 
--- ============================================================
 -- 5. HOUSEKEEPING_REQUESTS
--- ============================================================
 CREATE TABLE housekeeping_requests (
     request_id         SERIAL       PRIMARY KEY,
     booking_id         INT          NOT NULL
@@ -139,9 +126,7 @@ CREATE INDEX idx_hk_booking ON housekeeping_requests(booking_id);
 CREATE INDEX idx_hk_staff   ON housekeeping_requests(staff_id);
 
 
--- ============================================================
 -- 6. CONCIERGE_SERVICE_LOGS  (Suite bookings only — BR-R01)
--- ============================================================
 CREATE TABLE concierge_service_logs (
     log_id               SERIAL        PRIMARY KEY,
     booking_id           INT           NOT NULL
@@ -159,9 +144,7 @@ CREATE TABLE concierge_service_logs (
 CREATE INDEX idx_concierge_booking ON concierge_service_logs(booking_id);
 
 
--- ============================================================
 -- 7. ROOM_STATUS_AUDIT  (BR-R03 — no FK by design, historical ref only)
--- ============================================================
 CREATE TABLE room_status_audit (
     audit_id            SERIAL       PRIMARY KEY,
     booking_id          INT          NOT NULL,
@@ -179,11 +162,9 @@ CREATE INDEX idx_audit_room    ON room_status_audit(room_number);
 CREATE INDEX idx_audit_time    ON room_status_audit(changed_at);
 
 
--- ============================================================
 -- FUNCTIONS & TRIGGERS
--- ============================================================
 
--- ── updated_at: auto-set on every UPDATE ─────────────────────────────────────
+-- updated_at: auto-set on every UPDATE
 CREATE OR REPLACE FUNCTION trg_fn_set_updated_at()
 RETURNS TRIGGER AS $$
 BEGIN
@@ -218,7 +199,7 @@ CREATE TRIGGER trg_set_updated_at_concierge
     FOR EACH ROW EXECUTE FUNCTION trg_fn_set_updated_at();
 
 
--- ── BR-R01: Only Suite bookings may have concierge logs ──────────────────────
+-- BR-R01: Only Suite bookings may have concierge logs
 CREATE OR REPLACE FUNCTION check_suite_booking()
 RETURNS TRIGGER AS $$
 BEGIN
@@ -241,7 +222,7 @@ CREATE TRIGGER trg_concierge_suite_only
     FOR EACH ROW EXECUTE FUNCTION check_suite_booking();
 
 
--- ── BR-R03: Sync room availability when booking status changes ────────────────
+-- BR-R03: Sync room availability when booking status changes
 --
 -- State machine:
 --   Booking Status  ->  Room Availability Status

@@ -1,12 +1,8 @@
--- ============================================================
 -- Hotel Management System — Phase 7: Review Data Integrity
 -- Run these checks after seeding to verify all 4 components
--- ============================================================
 
 
--- ════════════════════════════════════════════════════════════
 -- A. TABLE-LEVEL INTEGRITY
--- ════════════════════════════════════════════════════════════
 
 -- A1. Verify no duplicate PKs exist
 SELECT 'guests'                 AS tbl, COUNT(*) - COUNT(DISTINCT guest_id)   AS dup_pk FROM guests
@@ -46,9 +42,7 @@ HAVING COUNT(*) > 1;
 -- Expected: 0 rows
 
 
--- ════════════════════════════════════════════════════════════
 -- B. FIELD-LEVEL INTEGRITY
--- ════════════════════════════════════════════════════════════
 
 -- B1. Verify room_type values are within allowed set
 SELECT room_number, room_type
@@ -103,9 +97,7 @@ SELECT 'hk_requests.completion_status null',         COUNT(*) FROM housekeeping_
 -- Expected: all violations = 0
 
 
--- ════════════════════════════════════════════════════════════
 -- C. RELATIONSHIP-LEVEL INTEGRITY
--- ════════════════════════════════════════════════════════════
 
 -- C1. Verify no orphaned bookings (guest_id must exist in GUESTS)
 SELECT b.booking_id, b.guest_id
@@ -143,9 +135,7 @@ WHERE b.booking_id IS NULL;
 -- Expected: 0 rows
 
 
--- ════════════════════════════════════════════════════════════
 -- D. BUSINESS RULES INTEGRITY
--- ════════════════════════════════════════════════════════════
 
 -- D1. Verify BR-F01: check_out > check_in (already in B6, repeated here for completeness)
 SELECT COUNT(*) AS br_f01_violations
@@ -195,9 +185,7 @@ WHERE b1.booking_status IN ('Pending', 'Confirmed')
   AND b2.booking_status IN ('Pending', 'Confirmed');
 -- Expected: 0 rows — constraint no_overlapping_active_bookings prevents violation
 
--- ════════════════════════════════════════════════════════════
 -- E. SUMMARY DASHBOARD — run last
--- ════════════════════════════════════════════════════════════
 SELECT
     (SELECT COUNT(*) FROM guests)                   AS total_guests,
     (SELECT COUNT(*) FROM rooms)                    AS total_rooms,
@@ -213,9 +201,7 @@ SELECT
      WHERE completion_status = 'Pending')           AS pending_hk_tasks;
 
 
--- ════════════════════════════════════════════════════════════
 -- F. BR-R03 INTEGRITY  (room availability sync)
--- ════════════════════════════════════════════════════════════
 
 -- F1. Every Confirmed booking's room must be Occupied
 SELECT
@@ -261,9 +247,7 @@ WHERE booking_id IS NULL OR room_number IS NULL;
 -- Expected: 0
 
 
--- ════════════════════════════════════════════════════════════
 -- G. AUDIT FIELDS & SOFT DELETE INTEGRITY  (BR-F06)
--- ════════════════════════════════════════════════════════════
 
 -- G1. No record missing created_at
 SELECT 'guests'                AS tbl, COUNT(*) AS missing FROM guests                WHERE created_at IS NULL
