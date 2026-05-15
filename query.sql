@@ -74,3 +74,15 @@ FROM staff s
 LEFT JOIN housekeeping_requests hr ON s.staff_id = hr.staff_id
 GROUP BY s.staff_id, s.full_name, s.role
 ORDER BY total_requests DESC;
+
+-- Q6: Revenue summary by room type
+SELECT
+    r.room_type,
+    COUNT(DISTINCT b.booking_id)                                        AS total_bookings,
+    ROUND(AVG(b.check_out_date - b.check_in_date), 1)                  AS avg_nights,
+    ROUND(SUM((b.check_out_date - b.check_in_date) * r.price_per_night), 2) AS total_revenue
+FROM bookings b
+JOIN rooms r ON b.room_number = r.room_number
+WHERE b.booking_status = 'Checked-out'
+GROUP BY r.room_type
+ORDER BY total_revenue DESC;
