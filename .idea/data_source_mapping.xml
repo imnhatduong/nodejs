@@ -3,5 +3,6 @@
   <component name="DataSourcePerFileMappings">
     <file url="file://$PROJECT_DIR$/hotel_management.sql" value="df9cadcd-7eb3-4ccc-b1f8-b56b3bf2458f" />
     <file url="file://$PROJECT_DIR$/review_data_integrity.sql" value="df9cadcd-7eb3-4ccc-b1f8-b56b3bf2458f" />
+    <file url="file://$PROJECT_DIR$/views.sql" value="df9cadcd-7eb3-4ccc-b1f8-b56b3bf2458f" />
   </component>
 </project>
