@@ -6,6 +6,7 @@ import { runFactoryMethod } from "./creational/factory-method";
 import { runAdapter } from "./structural/adapter";
 import { runDecorator } from "./structural/decorator";
 import { runFacade } from "./structural/facade";
+import { runProxy } from "./structural/proxy";
 
 const patterns: Record<string, () => void> = {
   singleton: runSingleton,
@@ -16,6 +17,7 @@ const patterns: Record<string, () => void> = {
   adapter: runAdapter,
   decorator: runDecorator,
   facade: runFacade,
+  proxy: runProxy,
 };
 
 const arg = process.argv[2]?.toLowerCase();
