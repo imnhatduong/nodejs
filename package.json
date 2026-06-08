@@ -1,0 +1,17 @@
+{
+  "name": "gof-design-patterns",
+  "version": "1.0.0",
+  "description": "TypeScript Design Patterns Practice",
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "tsc",
+    "start": "ts-node src/index.ts",
+    "dev": "ts-node src/index.ts",
+    "run:pattern": "ts-node src/index.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^20.19.42",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.4.5"
+  }
+}
