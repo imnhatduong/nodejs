@@ -4,6 +4,7 @@ import { runBuilder } from "./creational/builder";
 import { runAbstractFactory } from "./creational/abstract-factory";
 import { runFactoryMethod } from "./creational/factory-method";
 import { runAdapter } from "./structural/adapter";
+import { runDecorator } from "./structural/decorator";
 
 const patterns: Record<string, () => void> = {
   singleton: runSingleton,
@@ -12,6 +13,7 @@ const patterns: Record<string, () => void> = {
   "abstract-factory": runAbstractFactory,
   "factory-method": runFactoryMethod,
   adapter: runAdapter,
+  decorator: runDecorator,
 };
 
 const arg = process.argv[2]?.toLowerCase();
