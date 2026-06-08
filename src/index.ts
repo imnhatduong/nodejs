@@ -2,12 +2,14 @@ import { runSingleton } from "./creational/singleton";
 import { runPrototype } from "./creational/prototype";
 import { runBuilder } from "./creational/builder";
 import { runAbstractFactory } from "./creational/abstract-factory";
+import { runFactoryMethod } from "./creational/factory-method";
 
 const patterns: Record<string, () => void> = {
   singleton: runSingleton,
   prototype: runPrototype,
   builder: runBuilder,
   "abstract-factory": runAbstractFactory,
+  "factory-method": runFactoryMethod,
 };
 
 const arg = process.argv[2]?.toLowerCase();
