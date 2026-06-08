@@ -10,6 +10,7 @@ import { runProxy } from "./structural/proxy";
 import { runChain } from "./behavioral/chain";
 import { runObserver } from "./behavioral/observer";
 import { runStrategy } from "./behavioral/strategy";
+import { runState } from "./behavioral/state";
 
 const patterns: Record<string, () => void> = {
   singleton: runSingleton,
@@ -24,6 +25,7 @@ const patterns: Record<string, () => void> = {
   chain: runChain,
   observer: runObserver,
   strategy: runStrategy,
+  state: runState,
 };
 
 const arg = process.argv[2]?.toLowerCase();
