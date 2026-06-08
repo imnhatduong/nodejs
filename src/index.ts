@@ -1,0 +1,23 @@
+import { runSingleton } from "./creational/singleton";
+
+const patterns: Record<string, () => void> = {
+  singleton: runSingleton,
+};
+
+const arg = process.argv[2]?.toLowerCase();
+
+if (arg) {
+  const run = patterns[arg];
+  if (run) {
+    run();
+  } else {
+    console.error(`Unknown pattern: "${arg}"`);
+    console.error("Available:", Object.keys(patterns).join(", "));
+    process.exit(1);
+  }
+} else {
+  // Run all
+  Object.values(patterns).forEach((run) => run());
+
+  console.log("\n✓ All patterns executed successfully");
+}
