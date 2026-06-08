@@ -8,6 +8,7 @@ import { runDecorator } from "./structural/decorator";
 import { runFacade } from "./structural/facade";
 import { runProxy } from "./structural/proxy";
 import { runChain } from "./behavioral/chain";
+import { runObserver } from "./behavioral/observer";
 import { runStrategy } from "./behavioral/strategy";
 
 const patterns: Record<string, () => void> = {
@@ -21,6 +22,7 @@ const patterns: Record<string, () => void> = {
   facade: runFacade,
   proxy: runProxy,
   chain: runChain,
+  observer: runObserver,
   strategy: runStrategy,
 };
 
