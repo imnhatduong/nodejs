@@ -7,6 +7,7 @@ import { runAdapter } from "./structural/adapter";
 import { runDecorator } from "./structural/decorator";
 import { runFacade } from "./structural/facade";
 import { runProxy } from "./structural/proxy";
+import { runChain } from "./behavioral/chain";
 
 const patterns: Record<string, () => void> = {
   singleton: runSingleton,
@@ -18,6 +19,7 @@ const patterns: Record<string, () => void> = {
   decorator: runDecorator,
   facade: runFacade,
   proxy: runProxy,
+  chain: runChain,
 };
 
 const arg = process.argv[2]?.toLowerCase();
