@@ -11,6 +11,7 @@ import { runChain } from "./behavioral/chain";
 import { runObserver } from "./behavioral/observer";
 import { runStrategy } from "./behavioral/strategy";
 import { runState } from "./behavioral/state";
+import { runMediator } from "./behavioral/mediator";
 
 const patterns: Record<string, () => void> = {
   singleton: runSingleton,
@@ -26,6 +27,7 @@ const patterns: Record<string, () => void> = {
   observer: runObserver,
   strategy: runStrategy,
   state: runState,
+  mediator: runMediator,
 };
 
 const arg = process.argv[2]?.toLowerCase();
