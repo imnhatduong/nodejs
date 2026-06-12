@@ -6,14 +6,14 @@ import {
 import { randomUUID } from 'crypto';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
-import { User } from './user.entity';
+import { UserEntity } from './user.entity';
 
 @Injectable()
 export class UsersService {
   // In-memory store — replace with a repository later
-  private readonly users: Map<string, User> = new Map();
+  private readonly users: Map<string, UserEntity> = new Map();
 
-  create(dto: CreateUserDto): User {
+  create(dto: CreateUserDto): UserEntity {
     const emailTaken = [...this.users.values()].some(
       (u) => u.email === dto.email,
     );
@@ -22,7 +22,7 @@ export class UsersService {
     }
 
     const now = new Date();
-    const user: User = {
+    const user: UserEntity = {
       id: randomUUID(),
       ...dto,
       createdAt: now,
@@ -33,19 +33,19 @@ export class UsersService {
     return user;
   }
 
-  findAll(): User[] {
+  findAll(): UserEntity[] {
     return [...this.users.values()];
   }
 
-  findOne(id: string): User {
+  findOne(id: string): UserEntity {
     const user = this.users.get(id);
     if (!user) {
-      throw new NotFoundException(`User with id "${id}" not found`);
+      throw new NotFoundException(`UserEntity with id "${id}" not found`);
     }
     return user;
   }
 
-  update(id: string, dto: UpdateUserDto): User {
+  update(id: string, dto: UpdateUserDto): UserEntity {
     const user = this.findOne(id); // throws if not found
 
     if (dto.email && dto.email !== user.email) {
@@ -57,7 +57,7 @@ export class UsersService {
       }
     }
 
-    const updated: User = {
+    const updated: UserEntity = {
       ...user,
       ...dto,
       updatedAt: new Date(),

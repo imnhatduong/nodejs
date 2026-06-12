@@ -1,14 +1,14 @@
 import { Test } from '@nestjs/testing';
 import { UsersController } from './users.controller';
 import { UsersService } from './users.service';
-import { User } from './user.entity';
+import { UserEntity } from './user.entity';
 import { CreateUserDto } from './dto/create-user.dto';
 import { ConflictException, NotFoundException } from '@nestjs/common';
 import { UpdateUserDto } from './dto/update-user.dto';
 
 const FIXED_UUID = '123e4567-e89b-12d3-a456-426614174000';
 
-function makeUser(overrides: Partial<User> = {}): User {
+function makeUser(overrides: Partial<UserEntity> = {}): UserEntity {
   const now = new Date('2024-01-01T00:00:00.000Z');
   return {
     id: FIXED_UUID,
@@ -72,7 +72,7 @@ describe('UsersController', () => {
 
   describe('findAll', () => {
     it('should return an array of users', () => {
-      const result: User[] = [makeUser()];
+      const result: UserEntity[] = [makeUser()];
       const findAllMock = jest.fn().mockReturnValue(result);
       usersService.findAll = findAllMock;
 
@@ -116,7 +116,9 @@ describe('UsersController', () => {
 
     it('should propagate NotFoundException when user does not exist', () => {
       usersService.findOne = jest.fn().mockImplementation(() => {
-        throw new NotFoundException(`User with id "${FIXED_UUID}" not found`);
+        throw new NotFoundException(
+          `UserEntity with id "${FIXED_UUID}" not found`,
+        );
       });
 
       expect(() => usersController.findOne(FIXED_UUID)).toThrow(
@@ -147,7 +149,9 @@ describe('UsersController', () => {
 
     it('should propagate NotFoundException when user does not exist', () => {
       usersService.update = jest.fn().mockImplementation(() => {
-        throw new NotFoundException(`User with id "${FIXED_UUID}" not found`);
+        throw new NotFoundException(
+          `UserEntity with id "${FIXED_UUID}" not found`,
+        );
       });
 
       expect(() => usersController.update(FIXED_UUID, dto)).toThrow(
@@ -185,7 +189,9 @@ describe('UsersController', () => {
 
     it('should propagate NotFoundException when user does not exist', () => {
       usersService.remove = jest.fn().mockImplementation(() => {
-        throw new NotFoundException(`User with id "${FIXED_UUID}" not found`);
+        throw new NotFoundException(
+          `UserEntity with id "${FIXED_UUID}" not found`,
+        );
       });
 
       expect(() => usersController.remove(FIXED_UUID)).toThrow(
